@@ -1,0 +1,56 @@
+{
+  "system": "revolut-business",
+  "objects": [
+    {
+      "source": "accounts (one per currency)",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name + ' ' + currency",
+        "currency": "currency",
+        "balance": "balance",
+        "balance_as_of": "updated_at"
+      },
+      "constants": {
+        "institution": "Revolut Business"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "transactions (completed)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "reference or id",
+        "amount": "legs[0].amount",
+        "currency": "legs[0].currency",
+        "on": "completed_at",
+        "method": "type (card_payment/card_refund→card, transfer/topup→bank_transfer, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "created_at / completed_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

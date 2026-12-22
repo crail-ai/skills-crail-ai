@@ -1,0 +1,48 @@
+{
+  "system": "gitlab-issues",
+  "objects": [
+    {
+      "source": "projects and milestones (as the person chooses)",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "path_with_namespace or milestone title",
+        "status": "state (active→active, closed→done)",
+        "start_date": "milestone start_date",
+        "end_date": "milestone due_date"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "issues (opened, or with chosen labels)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "project + '#' + iid + ' ' + title",
+        "body": "state, labels, assignees, milestone, due_date, web_url; no description or notes",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "project or milestone (project)"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "projects",
+      "open issues"
+    ]
+  }
+}

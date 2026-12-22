@@ -1,0 +1,28 @@
+{
+  "system": "jira",
+  "objects": [
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": ["name"],
+      "external_id": "project key",
+      "fields": { "name": "name" },
+      "derived": { "status": "archived ? done : active", "kind": "customer_delivery if the person names a customer, otherwise internal" },
+      "relationships": [{ "rel_type": "owned_by", "to": "lead, resolved by work email" }]
+    }
+  ],
+  "commitments": {
+    "source": "issues matching the promise rule agreed with the person",
+    "created_with": "commitment_create, after the person confirms",
+    "fields": { "title": "key + ': ' + summary", "due": "duedate", "owner_id": "assignee, resolved by work email", "subject_id": "the project record" },
+    "derived": {
+      "kind": "customer promise ? deliver : task",
+      "direction": "customer promise ? we_owe : internal"
+    },
+    "idempotency_key": "jira:<site>:<issue key>",
+    "fulfil_when": "statusCategory == Done",
+    "modified_field": "updated"
+  },
+  "never_import": ["descriptions", "comments", "attachments", "work logs", "watchers"],
+  "reconcile": { "counts": ["projects", "open promise issues"] }
+}

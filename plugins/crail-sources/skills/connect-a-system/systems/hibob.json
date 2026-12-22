@@ -1,0 +1,48 @@
+{
+  "system": "hibob",
+  "objects": [
+    {
+      "source": "people",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "displayName",
+        "email": "email (work)",
+        "job_title": "work.title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "internal.status",
+        "start_date": "work.startDate",
+        "end_date": "internal.terminationDate",
+        "department": "work.department"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "changed since (people search filters, where offered)"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "people"
+    ]
+  }
+}

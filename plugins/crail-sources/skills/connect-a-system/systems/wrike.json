@@ -1,0 +1,48 @@
+{
+  "system": "wrike",
+  "objects": [
+    {
+      "source": "projects (folders with project settings)",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "title",
+        "status": "project.status (Green/Yellow/Red→active, Completed→done, OnHold→on_hold, Cancelled→cancelled)",
+        "start_date": "project.startDate",
+        "end_date": "project.endDate"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "updatedDate"
+    },
+    {
+      "source": "tasks (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "title",
+        "body": "status, responsibles, dates.due, permalink",
+        "occurred_on": "createdDate"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "parent project"
+        }
+      ],
+      "modified_field": "updatedDate"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "projects",
+      "tasks"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "crail-finance",
+  "version": "0.3.0",
+  "description": "Finance on Crail: purchasing, budgets and plans, forecasts, headcount, investment cases, group entities and revenue recognition, with every figure traceable.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "finance",
+    "procurement",
+    "budgets",
+    "cash-forecast",
+    "close",
+    "planning",
+    "forecast",
+    "consolidation",
+    "revenue-recognition",
+    "sales-orders"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

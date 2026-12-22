@@ -1,0 +1,19 @@
+{
+  "system": "klaviyo",
+  "objects": [
+    {
+      "source": "profiles matching existing people",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "email",
+        "job_title": "title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "consent": { "fields": ["subscriptions.email.marketing.consent", "subscriptions.sms.marketing.consent"], "owned_by_source": true },
+      "modified_field": "updated"
+    }
+  ],
+  "reconcile": { "counts": ["profiles by consent status"] }
+}

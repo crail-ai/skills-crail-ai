@@ -1,0 +1,117 @@
+{
+  "system": "filemaker",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "companies, clients or suppliers layout",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT or company number",
+        "domain": "domain of Website or Email",
+        "country": "Country"
+      },
+      "derived": {
+        "roles": "customer or supplier, as the layout is"
+      },
+      "modified_field": "modification timestamp"
+    },
+    {
+      "source": "contacts layout",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "Name",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "Company id"
+        }
+      ],
+      "modified_field": "modification timestamp"
+    },
+    {
+      "source": "invoices layout",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "total_amount": "Total",
+        "amount_paid": "Paid"
+      },
+      "derived": {
+        "direction": "as the layout is (sales or purchases)",
+        "status": "Paid >= Total ? paid : Paid > 0 ? part_paid : issued"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Company id"
+        }
+      ],
+      "modified_field": "modification timestamp"
+    },
+    {
+      "source": "jobs or projects layout",
+      "crail_type": "project",
+      "match_on": [
+        "name"
+      ],
+      "fields": {
+        "name": "Job name",
+        "status": "Status"
+      },
+      "modified_field": "modification timestamp"
+    },
+    {
+      "source": "products layout",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Description",
+        "sku": "Code",
+        "unit_price": "Price",
+        "active": "Active"
+      },
+      "modified_field": "modification timestamp"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "companies, clients or suppliers layout",
+      "contacts layout",
+      "invoices layout",
+      "jobs or projects layout",
+      "products layout"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

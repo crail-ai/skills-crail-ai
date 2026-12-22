@@ -1,0 +1,65 @@
+{
+  "system": "sap-s4hana",
+  "objects": [
+    {
+      "source": "business partners (customer and supplier roles)",
+      "crail_type": "company",
+      "match_on": ["tax_id", "registration_number", "domain", "name"],
+      "fields": { "name": "OrganizationBPName1", "tax_id": "VAT number (STCEG)", "registration_number": "TaxNumber", "domain": "domain of email", "country": "Country", "payment_terms_days": "payment terms (days)" },
+      "derived": { "roles": "customer role ? customer; supplier role ? supplier" },
+      "modified_field": "LastChangeDateTime"
+    },
+    {
+      "source": "cost centres",
+      "crail_type": "cost_centre",
+      "match_on": ["code"],
+      "fields": { "code": "CostCenter", "name": "CostCenterName", "active": "ValidityEndDate >= today" },
+      "modified_field": null
+    },
+    {
+      "source": "material master",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "ProductDescription", "sku": "Product", "active": "not IsMarkedForDeletion" },
+      "derived": { "kind": "ProductType == SERV ? service : good" },
+      "modified_field": "LastChangeDateTime"
+    },
+    {
+      "source": "purchase orders",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "PurchaseOrder", "status": "PurchasingProcessingStatus", "amount": "sum of item NetAmount", "currency": "DocumentCurrency", "cost_centre": "account assignment CostCenter", "budget_account": "account assignment GLAccount", "expected_date": "earliest schedule line delivery date" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "Supplier" }, { "rel_type": "charged_to", "to": "CostCenter" }],
+      "modified_field": "LastChangeDateTime"
+    },
+    {
+      "source": "goods receipts (movement type 101)",
+      "crail_type": "goods_receipt",
+      "match_on": ["external_id"],
+      "fields": { "number": "MaterialDocument + '/' + MaterialDocumentYear", "received_on": "PostingDate", "amount": "item amount", "currency": "currency" },
+      "relationships": [{ "rel_type": "received_against", "to": "PurchaseOrder" }],
+      "modified_field": "PostingDate"
+    },
+    {
+      "source": "customer open items and billing documents",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "billing or accounting document number", "issue_date": "document date", "due_date": "net due date", "currency": "document currency", "total_amount": "gross amount", "amount_paid": "cleared amount" },
+      "derived": { "status": "cleared ? paid : partly cleared ? part_paid : reversed ? void : issued" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "customer" }],
+      "modified_field": "LastChangeDateTime"
+    },
+    {
+      "source": "supplier invoices",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "SupplierInvoiceIDByInvcgParty", "issue_date": "DocumentDate", "due_date": "due date from DueCalculationBaseDate and terms", "currency": "DocumentCurrency", "total_amount": "InvoiceGrossAmount" },
+      "derived": { "status": "blocked for payment ? awaiting_approval : cleared ? paid : reversed ? void : issued" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "InvoicingParty" }, { "rel_type": "invoiced_against", "to": "PurchaseOrder" }],
+      "modified_field": "LastChangeDateTime"
+    }
+  ],
+  "reconcile": { "counts": ["business partners", "open items", "open purchase orders", "cost centres"], "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"] } }
+}

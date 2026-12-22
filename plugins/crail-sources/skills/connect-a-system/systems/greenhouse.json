@@ -1,0 +1,40 @@
+{
+  "system": "greenhouse",
+  "objects": [
+    {
+      "source": "candidates (hired, or those the task needs)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "email_addresses (type work or personal; first)",
+        "job_title": "title of the job applied for or offered"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "candidate"
+      },
+      "filter": "application status == hired",
+      "never": [
+        "CV / résumé and attachments",
+        "interview feedback and scorecards",
+        "notes and evaluations",
+        "phone and address",
+        "salary expectations and offer amounts",
+        "diversity and EEO answers",
+        "source social profiles"
+      ],
+      "modified_field": "updated_after"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "hired candidates"
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "system": "zendesk",
+  "objects": [
+    {
+      "source": "organizations",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "domain": "domain_names[0]"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "end users (role end-user)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "email",
+        "phone": "phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updated_at",
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "organization_id"
+        }
+      ]
+    },
+    {
+      "source": "tickets (open, or chosen)",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "id",
+        "subject": "subject",
+        "opened_at": "created_at",
+        "category": "type (question, incident, problem, task) or a custom field the person names"
+      },
+      "derived": {
+        "status": "new -> new, open -> open, pending and hold -> waiting, solved -> resolved, closed -> closed",
+        "priority": "low, normal, high, urgent as they are; empty when not set",
+        "channel": "via.channel (email, web, api, chat, voice ...)",
+        "first_response_at": "ticket metrics: created_at + reply_time_in_minutes.calendar, where the connector reads ticket metrics",
+        "resolved_at": "ticket metrics solved_at, where readable"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "organization_id"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "requester_id (if the requester was brought in)"
+        }
+      ],
+      "never_import": [
+        "comments and descriptions",
+        "attachments"
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "tickets (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "'#' + id + ' ' + subject",
+        "body": "status, priority, assignee group, link; no comment bodies",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "organization (company), else requester (person)"
+        }
+      ],
+      "modified_field": "updated_at",
+      "fallback": "only when the support pack (case type) is not installed and the person does not want it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "organizations",
+      "end users",
+      "open tickets (cases)"
+    ]
+  }
+}

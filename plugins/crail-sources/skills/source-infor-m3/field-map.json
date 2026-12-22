@@ -1,0 +1,102 @@
+{
+  "system": "infor-m3",
+  "note": "Fields are M3 six-character codes as MI transactions return them; exports and screens show the labels under 'screen'. Confirm against a sample; versions and configuration differ.",
+  "access_methods": ["connector", "export", "computer_use"],
+  "objects": [
+    {
+      "source": "CRS610 Customer. Open (CRS610MI LstByNumber, GetBasicData)",
+      "crail_type": "company",
+      "match_on": ["tax_id", "name"],
+      "external_id": "<CONO>:customer:<CUNO>",
+      "fields": { "name": "CUNM", "tax_id": "VRNO", "country": "CSCD" },
+      "derived": { "payment_terms_days": "value_maps.TEPY[TEPY]: the table agreed with the person from CRS075; empty for codes not in it or mapped to null" },
+      "constants": { "roles": ["customer"] },
+      "filter": "STAT agreed as active (commonly 20); customer types agreed with the person; intercompany customers only if asked",
+      "screen": { "CUNO": "Customer number", "CUNM": "Customer name", "VRNO": "VAT registration number", "CSCD": "Country", "TEPY": "Payment terms (CRS075)", "LMDT": "Change date" },
+      "modified_field": "LMDT"
+    },
+    {
+      "source": "CRS620 Supplier. Open (CRS620MI LstSuppliers, GetBasicData)",
+      "crail_type": "company",
+      "match_on": ["tax_id", "name"],
+      "external_id": "<CONO>:supplier:<SUNO>",
+      "fields": { "name": "SUNM", "tax_id": "VRNO", "country": "CSCD" },
+      "derived": { "payment_terms_days": "value_maps.TEPY[TEPY]: the table agreed with the person from CRS075; empty for codes not in it or mapped to null" },
+      "constants": { "roles": ["supplier"] },
+      "filter": "STAT agreed as active (commonly 20); intercompany suppliers only if asked",
+      "screen": { "SUNO": "Supplier number", "SUNM": "Supplier name", "VRNO": "VAT registration number", "CSCD": "Country", "TEPY": "Payment terms (CRS075)", "LMDT": "Change date" },
+      "modified_field": "LMDT"
+    },
+    {
+      "source": "MMS001 Item. Open (MMS200MI LstItmByItm, GetItmBasic)",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "external_id": "<CONO>:item:<ITNO>",
+      "fields": { "name": "ITDS", "sku": "ITNO" },
+      "derived": { "active": "STAT == the code agreed as active (commonly 20)", "kind": "ITTY mapped with the person: good, service or subscription", "prices": "per agreed price list (PRRF) and currency: the OIS017 price valid today, per basic unit (SAPR / price quantity): {price_list: PRRF + name, currency: CUCD, unit_price}", "unit_price": "the price from the default price list agreed with the person (or the item's basic sales price if that is what they call the list price); empty otherwise", "currency": "currency of that price" },
+      "filter": "item types agreed with the person",
+      "screen": { "ITNO": "Item number", "ITDS": "Name", "ITTY": "Item type", "STAT": "Status", "LMDT": "Change date", "PRRF": "Price list (OIS017)", "SAPR": "Sales price", "FVDT": "Valid from" },
+      "modified_field": "LMDT"
+    },
+    {
+      "source": "OIS300 / OIS100 Customer Order (OIS100MI GetHead, LstLine; the order list transaction the installation exposes, or an OIS300 export)",
+      "crail_type": "sales_order",
+      "pack": "order-to-cash",
+      "match_on": ["number"],
+      "external_id": "<CONO>:co:<ORNO>",
+      "fields": { "number": "ORNO", "customer_po": "CUOR", "order_date": "ORDT", "requested_delivery": "RLDT", "currency": "CUCD" },
+      "derived": { "amount": "sum of line amounts (LNAM, or ORQA x SAPR / price quantity, less discounts) from LstLine, cancelled lines left out", "status": "from ORSL (lowest) and ORST (highest) status, see queries.md; confirm per order type" },
+      "relationships": [{ "rel_type": "order_for", "to": "<CONO>:customer:<CUNO>" }],
+      "filter": "open orders, plus orders invoiced in the last 12 months if the person wants them; order types agreed with the person",
+      "screen": { "ORNO": "Customer order number", "CUNO": "Customer", "ORDT": "Order date", "RLDT": "Requested delivery date", "CUOR": "Customer's order number", "CUCD": "Currency", "ORSL": "Lowest status", "ORST": "Highest status", "ORTP": "Order type" },
+      "modified_field": "ORDT, or the head's change date where returned"
+    },
+    {
+      "source": "PPS200 Purchase Order. Open (PPS200MI LstHead, GetHead, LstLine)",
+      "crail_type": "purchase_order",
+      "pack": "procure-to-pay",
+      "match_on": ["number"],
+      "external_id": "<CONO>:po:<PUNO>",
+      "fields": { "number": "PUNO", "currency": "CUCD", "expected_date": "DWDT" },
+      "derived": { "amount": "sum of line amounts (or ORQA x PUPR / price quantity) from LstLine", "status": "from PUSL (lowest) and PUST (highest) status, see queries.md" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "<CONO>:supplier:<SUNO>" }],
+      "screen": { "PUNO": "PO number", "SUNO": "Supplier", "PUDT": "Order date", "PUSL": "Lowest status", "PUST": "Highest status", "CUCD": "Currency", "DWDT": "Planned delivery date" },
+      "modified_field": "PUDT"
+    },
+    {
+      "source": "Customer ledger (FSLEDG list transaction, open-items report, or the customer ledger display)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "external_id": "<CONO>:<DIVI>:ar:<INYR>:<CINO>",
+      "fields": { "number": "CINO", "issue_date": "IVDT", "due_date": "DUDT", "currency": "CUCD" },
+      "derived": { "total_amount": "CUAM of the invoice transaction", "amount_paid": "total_amount - open amount (sum of all transactions for the invoice, in invoice currency)", "status": "open amount == 0 ? paid : open amount < total_amount ? part_paid : issued" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "<CONO>:customer:<CUNO or PYNO>" }, { "rel_type": "bills_order", "to": "<CONO>:co:<ORNO> where the invoice carries the order number" }],
+      "screen": { "CINO": "Invoice number", "INYR": "Invoice year", "IVDT": "Invoice date", "DUDT": "Due date", "CUCD": "Currency", "CUAM": "Foreign currency amount" },
+      "modified_field": "IVDT"
+    },
+    {
+      "source": "Supplier ledger (FPLEDG list transaction, open-items report, or the supplier ledger display)",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "external_id": "<CONO>:<DIVI>:ap:<SUNO>:<SINO>",
+      "fields": { "number": "SINO", "issue_date": "IVDT", "due_date": "DUDT", "currency": "CUCD" },
+      "derived": { "total_amount": "CUAM of the invoice transaction", "amount_paid": "total_amount - open amount (sum of all transactions for the invoice, in invoice currency)", "status": "open amount == 0 ? paid : open amount < total_amount ? part_paid : approved" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "<CONO>:supplier:<SUNO>" }, { "rel_type": "invoiced_against", "to": "<CONO>:po:<PUNO>" }],
+      "screen": { "SINO": "Supplier invoice number", "SUNO": "Supplier", "IVDT": "Invoice date", "DUDT": "Due date", "CUCD": "Currency", "CUAM": "Foreign currency amount" },
+      "modified_field": "IVDT"
+    }
+  ],
+  "never_import": ["passwords, ION API client files or secrets", "bank account numbers beyond the last four digits", "employee records", "contact persons' private details", "credit limits and internal cost prices unless asked", "customer-specific and campaign prices unless asked", "customer order delivery addresses"],
+  "reconcile": {
+    "per": ["CONO", "DIVI for invoices", "currency"],
+    "counts": ["customers", "suppliers", "active items", "open customer orders", "open purchase orders", "open receivable invoices", "open payable invoices"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"], "sales_order": ["amount"] },
+    "against": "customer and supplier ledger balances or aging reports; open customer order value; open PO value",
+    "cadence": "daily with a connector; weekly for exports and computer use, with M3's own totals stored as evidence"
+  },
+  "value_maps": {
+    "TEPY": "agreed with the person from CRS075 and saved in the source's field_map, e.g. {\"30\": 30, \"N14\": 14, \"EOM30\": null}; null means not a plain number of days"
+  }
+}

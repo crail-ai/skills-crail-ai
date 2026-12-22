@@ -1,0 +1,33 @@
+{
+  "system": "adyen",
+  "objects": [
+    {
+      "source": "settlement detail report rows (Settled, Refunded, Chargeback)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Merchant Reference or Psp Reference",
+        "amount": "Gross Credit (GC) or Gross Debit (GC)",
+        "currency": "Gross Currency",
+        "on": "Creation Date",
+        "method": "Payment Method (card brands→card, sepadirectdebit→direct_debit, bank-based methods→bank_transfer, else other)"
+      },
+      "derived": {
+        "direction": "Type in (Refunded, Chargeback) ? paid : received"
+      },
+      "modified_field": "Batch Number / report date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "settlement rows per batch"
+    ],
+    "totals": {
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

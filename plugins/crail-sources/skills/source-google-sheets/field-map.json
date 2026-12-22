@@ -1,0 +1,11 @@
+{
+  "system": "google-sheets",
+  "objects": [
+    { "source": "rows", "crail_type": "company", "match_on": ["domain", "registration_number", "name"], "header_hints": ["company", "account", "customer", "supplier", "domain", "website"] },
+    { "source": "rows", "crail_type": "person", "match_on": ["email"], "header_hints": ["name", "email", "contact", "employee"] },
+    { "source": "rows", "crail_type": "agreement", "match_on": ["title"], "header_hints": ["contract", "agreement", "renewal", "notice", "start date", "end date"] },
+    { "source": "rows", "crail_type": "invoice", "match_on": ["number"], "header_hints": ["invoice", "due date", "amount", "paid"] },
+    { "source": "rows", "crail_type": "project", "match_on": ["name"], "header_hints": ["project", "status", "budget"] }
+  ],
+  "reconcile": { "counts": ["rows"] }
+}

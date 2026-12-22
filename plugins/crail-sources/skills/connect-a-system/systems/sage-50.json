@@ -1,0 +1,47 @@
+{
+  "system": "sage-50",
+  "objects": [
+    {
+      "source": "customer list export",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "Company Name", "tax_id": "VAT Number", "domain": "domain of Email", "country": "Country", "payment_terms_days": "Payment Due Days" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": null
+    },
+    {
+      "source": "supplier list export",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "Company Name", "tax_id": "VAT Number", "domain": "domain of Email", "country": "Country", "payment_terms_days": "Payment Due Days" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": null
+    },
+    {
+      "source": "product list export",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "Description", "sku": "Product Code", "unit_price": "Sales Price", "active": "not Inactive" },
+      "modified_field": null
+    },
+    {
+      "source": "audit trail SI, SC, PI, PC",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "Reference", "issue_date": "Date", "due_date": "Due Date", "net_amount": "Net", "tax_amount": "Tax", "total_amount": "Gross", "amount_paid": "Amount Paid", "currency": "currency or base currency" },
+      "derived": { "direction": "Type in (SI, SC) ? receivable : payable", "status": "Amount Paid == 0 ? issued : Amount Paid < Gross ? part_paid : paid" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Account Reference" }],
+      "modified_field": "Transaction number"
+    },
+    {
+      "source": "audit trail SR, SA, PP, PA",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "Reference or Transaction number", "amount": "Gross", "on": "Date", "currency": "currency or base currency" },
+      "derived": { "direction": "Type in (SR, SA) ? received : paid", "method": "other unless details show the method" },
+      "relationships": [{ "rel_type": "pays", "to": "allocated invoice" }],
+      "modified_field": "Transaction number"
+    }
+  ],
+  "reconcile": { "counts": ["customers", "suppliers", "outstanding invoices"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "crail-crm",
+  "version": "0.2.0",
+  "description": "Customer relationships on Crail: deals and pipeline shared by sales, operations and finance, a clean hand-over when a deal is won, and support cases with service levels.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "crm",
+    "sales",
+    "pipeline",
+    "deals",
+    "support",
+    "cases",
+    "service-levels"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

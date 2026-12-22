@@ -1,0 +1,98 @@
+{
+  "system": "servicenow",
+  "objects": [
+    {
+      "source": "customer service cases (sn_customerservice_case, where Customer Service Management is used); incidents only where they are a customer's and the person wants them as cases",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "number",
+        "subject": "short_description",
+        "opened_at": "opened_at",
+        "resolved_at": "resolved_at",
+        "category": "category"
+      },
+      "derived": {
+        "status": "state agreed with the person (typically New -> new, Open or Work in Progress -> open, Awaiting Info -> waiting, Resolved -> resolved, Closed or Cancelled -> closed; numeric codes vary by instance)",
+        "priority": "1 Critical -> urgent, 2 High -> high, 3 Moderate -> normal, 4 Low and 5 Planning -> low",
+        "channel": "contact_type (email, phone, web, chat ...)"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "account (company)"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "contact (if brought in as a person)"
+        }
+      ],
+      "never_import": [
+        "work notes, comments and descriptions"
+      ],
+      "modified_field": "sys_updated_on"
+    },
+    {
+      "source": "incidents and requests (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "number + ' ' + short_description",
+        "body": "state, priority, assignment group, link; no work notes",
+        "occurred_on": "opened_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "company or affected service owner"
+        }
+      ],
+      "modified_field": "sys_updated_on",
+      "fallback": "internal incidents and requests that affect customers or key services; customer cases too when the support pack (case type) is not installed"
+    },
+    {
+      "source": "contracts (ast_contract)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "number + ' ' + short_description",
+        "status": "state (mapped)",
+        "value": "payment_amount or cost",
+        "currency": "currency",
+        "start_date": "starts",
+        "end_date": "ends",
+        "renewal": "renewable ? manual : none"
+      },
+      "constants": {
+        "kind": "supplier_contract"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "vendor (company, matched by name or domain)"
+        }
+      ],
+      "modified_field": "sys_updated_on"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "open customer cases",
+      "open incidents in scope",
+      "contracts"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

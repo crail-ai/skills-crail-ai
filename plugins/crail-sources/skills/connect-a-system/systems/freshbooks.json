@@ -1,0 +1,50 @@
+{
+  "system": "freshbooks",
+  "objects": [
+    {
+      "source": "clients",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "organization", "tax_id": "vat_number", "domain": "domain of email", "country": "p_country" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "updated"
+    },
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": ["external_id"],
+      "fields": { "name": "title", "status": "complete ? done : active ? active : on_hold", "end_date": "due_date", "budget": "budget or fixed_price" },
+      "constants": { "kind": "customer_delivery" },
+      "relationships": [{ "rel_type": "for_customer", "to": "client_id" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "invoice_number", "status": "v3_status (draft→draft, sent/viewed/overdue→issued, partial→part_paid, paid/auto-paid→paid, disputed→disputed)", "issue_date": "create_date", "due_date": "due_date", "currency": "currency_code", "total_amount": "amount.amount", "amount_paid": "paid.amount" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "customerid" }],
+      "modified_field": "updated"
+    },
+    {
+      "source": "bills",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "bill_number", "status": "status", "issue_date": "issue_date", "due_date": "due_date", "currency": "currency_code", "total_amount": "total_amount.amount", "amount_paid": "paid.amount" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "vendor" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "payments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "id", "amount": "amount.amount", "currency": "amount.code", "on": "date", "method": "type (Credit Card→card, Bank Transfer/ACH→bank_transfer, Check→cheque, else other)" },
+      "constants": { "direction": "received" },
+      "relationships": [{ "rel_type": "pays", "to": "invoiceid" }],
+      "modified_field": "updated"
+    }
+  ],
+  "reconcile": { "counts": ["clients", "invoices", "projects"], "totals": { "invoice": ["total_amount", "amount_paid"], "payment": ["amount"] } }
+}

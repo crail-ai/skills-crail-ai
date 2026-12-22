@@ -1,0 +1,111 @@
+{
+  "system": "paddle",
+  "objects": [
+    {
+      "source": "customers and businesses",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "business.name or customer.name",
+        "domain": "domain of customer.email",
+        "country": "address.country_code",
+        "tax_id": "business.tax_identifier"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "products and prices",
+      "crail_type": "product",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "product.name",
+        "kind": "price.billing_cycle ? subscription : service",
+        "unit_price": "price.unit_price.amount / 100",
+        "currency": "price.unit_price.currency_code",
+        "active": "product.status == active"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "subscriptions",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "customer or business name + ' subscription'",
+        "status": "status in (active, trialing, past_due, paused) ? active : terminated",
+        "start_date": "started_at",
+        "end_date": "scheduled_change.effective_at when action is cancel, or canceled_at",
+        "currency": "currency_code"
+      },
+      "constants": {
+        "kind": "customer_contract",
+        "renewal": "auto"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "customer"
+        }
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "transactions (billed or completed, with an invoice number)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice_number",
+        "status": "status (billed→issued, paid/completed→paid, canceled→void, past_due→issued)",
+        "issue_date": "billed_at",
+        "currency": "currency_code",
+        "net_amount": "details.totals.subtotal / 100",
+        "tax_amount": "details.totals.tax / 100",
+        "total_amount": "details.totals.grand_total / 100",
+        "amount_paid": "status in (paid, completed) ? grand_total / 100 : 0"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "business_id or customer_id"
+        },
+        {
+          "rel_type": "under",
+          "to": "subscription_id"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "subscriptions",
+      "transactions"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    }
+  }
+}

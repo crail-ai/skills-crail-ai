@@ -1,0 +1,48 @@
+{
+  "system": "rippling",
+  "objects": [
+    {
+      "source": "employees",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "work email",
+        "job_title": "title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "employment status (active, terminated)",
+        "start_date": "start date",
+        "end_date": "end date",
+        "department": "department"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "updated at, where the connector offers it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "employees"
+    ]
+  }
+}

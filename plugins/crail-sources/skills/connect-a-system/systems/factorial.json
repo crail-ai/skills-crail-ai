@@ -1,0 +1,48 @@
+{
+  "system": "factorial",
+  "objects": [
+    {
+      "source": "employees",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "full_name",
+        "email": "email (work)",
+        "job_title": "job title (from the employee's role or contract)"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "active / terminated",
+        "start_date": "contract start",
+        "end_date": "terminated_on",
+        "department": "team or legal entity"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "updated_at, where offered"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "employees"
+    ]
+  }
+}

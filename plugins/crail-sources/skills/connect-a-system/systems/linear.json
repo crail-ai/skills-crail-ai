@@ -1,0 +1,48 @@
+{
+  "system": "linear",
+  "objects": [
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "status": "state (planned→planned, started→active, paused→on_hold, completed→done, canceled→cancelled, backlog→proposed)",
+        "start_date": "startDate",
+        "end_date": "targetDate"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "issues (open, or in chosen projects or cycles)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "identifier + ' ' + title",
+        "body": "state.name, assignee, priority, dueDate, url",
+        "occurred_on": "createdAt"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "project"
+        }
+      ],
+      "modified_field": "updatedAt"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "projects",
+      "issues"
+    ]
+  }
+}

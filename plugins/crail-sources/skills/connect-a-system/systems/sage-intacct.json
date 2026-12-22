@@ -1,0 +1,71 @@
+{
+  "system": "sage-intacct",
+  "objects": [
+    {
+      "source": "CUSTOMER",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "NAME", "tax_id": "TAXID", "domain": "domain of DISPLAYCONTACT.EMAIL1", "country": "DISPLAYCONTACT.MAILADDRESS.COUNTRYCODE", "payment_terms_days": "TERMNAME (days)" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "VENDOR",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "NAME", "tax_id": "TAXID", "domain": "domain of DISPLAYCONTACT.EMAIL1", "country": "DISPLAYCONTACT.MAILADDRESS.COUNTRYCODE", "payment_terms_days": "TERMNAME (days)" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "ARINVOICE",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "RECORDID", "status": "STATE (Draft→draft, Posted→issued, Partially Paid→part_paid, Paid→paid, Reversed→void)", "issue_date": "WHENCREATED", "due_date": "WHENDUE", "currency": "CURRENCY", "total_amount": "TOTALENTERED", "amount_paid": "TOTALPAID" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CUSTOMERID" }],
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "APBILL",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "RECORDID", "status": "STATE (Draft→draft, Submitted→awaiting_approval, Approved→approved, Posted→issued, Partially Paid→part_paid, Paid→paid, Reversed→void)", "issue_date": "WHENCREATED", "due_date": "WHENDUE", "currency": "CURRENCY", "total_amount": "TOTALENTERED", "amount_paid": "TOTALPAID" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "VENDORID" }, { "rel_type": "invoiced_against", "to": "purchase order" }],
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "ARPYMT and APPYMT",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "DOCNUMBER or RECORDNO", "amount": "TOTALENTERED", "currency": "CURRENCY", "on": "PAYMENTDATE", "method": "PAYMENTMETHOD (EFT/ACH→bank_transfer, Credit Card→card, Printed Check→cheque, else other)" },
+      "derived": { "direction": "ARPYMT ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "applied invoice RECORDNO" }],
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "PODOCUMENT (Purchase Order)",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "DOCNO", "status": "STATE", "amount": "TOTAL", "currency": "CURRENCY", "cost_centre": "DEPARTMENTID", "expected_date": "WHENDUE", "description": "MESSAGE" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "VENDORID" }, { "rel_type": "charged_to", "to": "DEPARTMENTID" }],
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "DEPARTMENT",
+      "crail_type": "cost_centre",
+      "match_on": ["code"],
+      "fields": { "code": "DEPARTMENTID", "name": "TITLE", "active": "STATUS == active" },
+      "modified_field": "WHENMODIFIED"
+    },
+    {
+      "source": "CHECKINGACCOUNT and SAVINGSACCOUNT",
+      "crail_type": "bank_account",
+      "match_on": ["external_id"],
+      "fields": { "name": "BANKACCOUNTID + ' ••' + last 4 of BANKACCOUNTNO", "institution": "BANKNAME", "currency": "CURRENCY", "balance": "current balance", "balance_as_of": "date read" },
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["CUSTOMER", "VENDOR", "ARINVOICE", "APBILL", "PODOCUMENT"], "totals": { "invoice": ["total_amount", "amount_paid"], "bank_account": ["balance"] } }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "crail-legal",
+  "version": "0.1.0",
+  "description": "Legal on Crail: contract intake, obligations, playbook review, renewals and notices, legal holds and audit requests answered from recorded evidence.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "legal",
+    "contracts",
+    "obligations",
+    "audit",
+    "compliance"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

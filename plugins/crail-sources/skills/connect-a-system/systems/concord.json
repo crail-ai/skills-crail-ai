@@ -1,0 +1,43 @@
+{
+  "system": "concord",
+  "objects": [
+    {
+      "source": "agreements (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "title",
+        "status": "stage (mapped)",
+        "value": "metadata: value",
+        "currency": "metadata: currency",
+        "start_date": "metadata: effective date",
+        "end_date": "metadata: expiry date",
+        "renewal": "metadata: renewal (mapped)",
+        "notice_period_days": "metadata: notice period"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "last modified",
+      "constants": {
+        "kind": "contract type (mapped: customer_contract, supplier_contract, nda, statement_of_work, employment, other)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "agreements completed"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

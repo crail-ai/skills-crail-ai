@@ -1,0 +1,57 @@
+{
+  "system": "zoho-books",
+  "objects": [
+    {
+      "source": "contacts",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "company_name or contact_name", "tax_id": "tax_reg_no or vat_reg_no", "website": "website", "domain": "domain of website or email", "country": "billing_address.country", "payment_terms_days": "payment_terms" },
+      "derived": { "roles": "contact_type == vendor ? [supplier] : [customer]" },
+      "modified_field": "last_modified_time"
+    },
+    {
+      "source": "items",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "name", "sku": "sku", "unit_price": "rate", "active": "status == active" },
+      "derived": { "kind": "product_type == service ? service : good" },
+      "modified_field": "last_modified_time"
+    },
+    {
+      "source": "purchaseorders",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "purchaseorder_number", "status": "status", "amount": "total", "currency": "currency_code", "expected_date": "delivery_date", "description": "reference_number" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "vendor_id" }],
+      "modified_field": "last_modified_time"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "invoice_number", "status": "status (draft→draft, sent/overdue/unpaid→issued, partially_paid→part_paid, paid→paid, void→void)", "issue_date": "date", "due_date": "due_date", "currency": "currency_code", "net_amount": "sub_total", "tax_amount": "tax_total", "total_amount": "total", "amount_paid": "total - balance" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "customer_id" }],
+      "modified_field": "last_modified_time"
+    },
+    {
+      "source": "bills",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "bill_number", "status": "status (draft→draft, open/overdue→issued, partially_paid→part_paid, paid→paid, void→void)", "issue_date": "date", "due_date": "due_date", "currency": "currency_code", "total_amount": "total", "amount_paid": "total - balance" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "vendor_id" }, { "rel_type": "invoiced_against", "to": "purchaseorder_ids" }],
+      "modified_field": "last_modified_time"
+    },
+    {
+      "source": "customerpayments and vendorpayments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "payment_number or reference_number", "amount": "amount", "currency": "currency_code", "on": "date", "method": "payment_mode (bank transfer→bank_transfer, credit card→card, check→cheque, else other)" },
+      "derived": { "direction": "customer payment ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "invoices[].invoice_id or bills[].bill_id" }],
+      "modified_field": "last_modified_time"
+    }
+  ],
+  "reconcile": { "counts": ["contacts", "invoices", "bills", "purchaseorders"], "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"] } }
+}

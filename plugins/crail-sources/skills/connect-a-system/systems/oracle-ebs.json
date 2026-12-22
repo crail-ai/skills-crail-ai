@@ -1,0 +1,172 @@
+{
+  "system": "oracle-ebs",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "Customers (account)",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Party Name",
+        "tax_id": "Tax Registration Number",
+        "country": "Country (bill-to site)",
+        "payment_terms_days": "Payment Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Suppliers",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Supplier Name",
+        "tax_id": "Tax Registration Number",
+        "country": "Country (site)",
+        "payment_terms_days": "Payment Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Receivables Transactions or aging report",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Transaction Number",
+        "issue_date": "Transaction Date",
+        "due_date": "Due Date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Balance Due"
+      },
+      "derived": {
+        "status": "Balance Due == 0 ? paid : Balance Due < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Bill-to Customer"
+        }
+      ],
+      "modified_field": "GL Date"
+    },
+    {
+      "source": "Payables Invoices workbench or Invoice Register",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Invoice Num",
+        "issue_date": "Invoice Date",
+        "due_date": "Due Date (scheduled payment)",
+        "currency": "Invoice Currency",
+        "total_amount": "Invoice Amount",
+        "amount_paid": "Amount Paid"
+      },
+      "derived": {
+        "status": "Cancelled ? void : not validated or not approved ? awaiting_approval : Amount Paid == Invoice Amount ? paid : Amount Paid > 0 ? part_paid : approved"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Supplier"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "PO Number"
+        }
+      ],
+      "modified_field": "GL Date"
+    },
+    {
+      "source": "Payables Payments and Receivables Receipts",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Payment or Receipt Number",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "Payment or Receipt Date",
+        "method": "Payment Method (EFT→bank_transfer, Check→cheque, else other)"
+      },
+      "derived": {
+        "direction": "Receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "applied invoice"
+        }
+      ],
+      "modified_field": "Payment or Receipt Date"
+    },
+    {
+      "source": "Purchase Orders summary or Purchase Order Detail report",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "PO Number",
+        "status": "Status",
+        "amount": "Amount",
+        "currency": "Currency",
+        "expected_date": "Need-By Date",
+        "budget_account": "Charge Account"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Supplier"
+        }
+      ],
+      "modified_field": "Creation Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Customers (account)",
+      "Payables Invoices workbench or Invoice Register",
+      "Purchase Orders summary or Purchase Order Detail report",
+      "Receivables Transactions or aging report",
+      "Suppliers"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

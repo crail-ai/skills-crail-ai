@@ -1,0 +1,47 @@
+{
+  "system": "github-issues",
+  "objects": [
+    {
+      "source": "repositories, projects and milestones (as the person chooses)",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "full name or milestone title",
+        "status": "state (open→active, closed→done)",
+        "end_date": "milestone due_on"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "issues (open, or with chosen labels)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "repo + '#' + number + ' ' + title",
+        "body": "state, labels, assignees, milestone, html_url; no comment bodies",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "repository or milestone (project)"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "repositories",
+      "open issues"
+    ]
+  }
+}

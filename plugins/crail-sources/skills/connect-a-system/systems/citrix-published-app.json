@@ -1,0 +1,141 @@
+{
+  "system": "citrix-published-app",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "customer list or enquiry",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT or tax number",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "supplier list or enquiry",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT or tax number",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "open items or aged debtors report",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Outstanding"
+      },
+      "derived": {
+        "status": "Outstanding == 0 ? paid : Outstanding < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Account"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "open items or aged creditors report",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Supplier's invoice number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Outstanding"
+      },
+      "derived": {
+        "status": "Outstanding == 0 ? paid : Outstanding < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Account"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "receipts and payments enquiries",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Reference",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "Date"
+      },
+      "derived": {
+        "direction": "receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "allocated invoice"
+        }
+      ],
+      "modified_field": "Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customer list or enquiry",
+      "open items or aged creditors report",
+      "open items or aged debtors report",
+      "supplier list or enquiry"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "system": "keap",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "company_name",
+        "website": "website",
+        "domain": "domain of website",
+        "country": "address.country_code",
+        "address": "address.line1 + address.locality + address.postal_code"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "contacts linked to a company or opportunity",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "given_name + ' ' + family_name",
+        "email": "email_addresses[EMAIL1].email",
+        "phone": "phone_numbers[PHONE1].number",
+        "job_title": "job_title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "company.id" }],
+      "modified_field": "last_updated"
+    },
+    {
+      "source": "opportunities",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "opportunity_title",
+        "stage": "stage.name mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "projected_revenue_high",
+        "currency": "account currency",
+        "expected_close": "estimated_close_date"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "contact's company.id" }, { "rel_type": "owned_by", "to": "user (matched by email)" }],
+      "modified_field": "last_updated"
+    }
+  ],
+  "reconcile": { "counts": ["companies", "contacts", "opportunities"], "totals": { "deal": ["amount"] } }
+}

@@ -1,0 +1,66 @@
+{
+  "system": "pandadoc",
+  "objects": [
+    {
+      "source": "documents (contracts, completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "status (mapped)",
+        "value": "grand_total.amount",
+        "currency": "grand_total.currency",
+        "start_date": "date_completed"
+      },
+      "constants": {
+        "kind": "customer_contract"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "recipient company matched by domain"
+        }
+      ],
+      "modified_field": "date_modified"
+    },
+    {
+      "source": "documents (proposals and quotes)",
+      "crail_type": "quote",
+      "match_on": [
+        "number",
+        "external_id"
+      ],
+      "fields": {
+        "number": "metadata quote number, else id",
+        "status": "status (mapped)",
+        "amount": "grand_total.amount",
+        "currency": "grand_total.currency",
+        "discount_percent": "pricing table discount",
+        "valid_until": "expiration_date"
+      },
+      "relationships": [
+        {
+          "rel_type": "quote_for",
+          "to": "recipient company matched by domain"
+        }
+      ],
+      "modified_field": "date_modified"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "completed documents",
+      "open quotes"
+    ],
+    "totals": {
+      "quote": [
+        "amount"
+      ],
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

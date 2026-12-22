@@ -1,0 +1,54 @@
+{
+  "system": "plaid",
+  "objects": [
+    {
+      "source": "accounts",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name + ' ••' + mask",
+        "institution": "institution name from the Item",
+        "currency": "balances.iso_currency_code",
+        "balance": "balances.current",
+        "balance_as_of": "date of the balance read"
+      },
+      "modified_field": "read time"
+    },
+    {
+      "source": "transactions (sync)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "transaction_id",
+        "amount": "-amount (Plaid reports money out as positive)",
+        "currency": "iso_currency_code",
+        "on": "date",
+        "method": "payment_channel and payment_meta (in store/online→card, ACH/transfer→bank_transfer, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "sync cursor (or date)"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

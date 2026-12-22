@@ -1,0 +1,80 @@
+{
+  "system": "odoo",
+  "objects": [
+    {
+      "source": "res.partner (is_company)",
+      "crail_type": "company",
+      "match_on": ["tax_id", "registration_number", "domain", "name"],
+      "fields": { "name": "name", "tax_id": "vat", "registration_number": "company_registry", "website": "website", "domain": "domain of website or email", "country": "country_id.code", "payment_terms_days": "property_payment_term_id (days)" },
+      "derived": { "roles": "customer_rank > 0 ? customer; supplier_rank > 0 ? supplier" },
+      "modified_field": "write_date"
+    },
+    {
+      "source": "product.template",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "name", "sku": "default_code", "unit_price": "list_price", "active": "active" },
+      "derived": { "kind": "type == service ? service : good" },
+      "modified_field": "write_date"
+    },
+    {
+      "source": "crm.lead (opportunities)",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": { "name": "name", "stage": "stage_id (mapped; active false with lost_reason_id → lost)", "amount": "expected_revenue", "currency": "company currency", "probability": "probability", "expected_close": "date_deadline", "lost_reason": "lost_reason_id", "source": "source_id" },
+      "relationships": [{ "rel_type": "deal_with", "to": "partner_id" }, { "rel_type": "owned_by", "to": "user_id (matched by email)" }],
+      "modified_field": "write_date"
+    },
+    {
+      "source": "sale.order (state sale or done)",
+      "crail_type": "sales_order",
+      "pack": "order-to-cash",
+      "match_on": ["number"],
+      "fields": { "number": "name", "order_date": "date_order", "requested_delivery": "commitment_date", "customer_po": "client_order_ref", "currency": "currency_id", "amount": "amount_untaxed" },
+      "derived": { "status": "sale -> confirmed (in_fulfilment once partly delivered, fulfilled when fully delivered), invoice_status invoiced -> invoiced, cancel -> cancelled" },
+      "relationships": [{ "rel_type": "order_for", "to": "partner_id" }],
+      "modified_field": "write_date"
+    },
+    {
+      "source": "purchase.order",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "name", "status": "state", "amount": "amount_total", "currency": "currency_id", "expected_date": "date_planned", "description": "origin" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "partner_id" }],
+      "modified_field": "write_date"
+    },
+    {
+      "source": "account.move (out_invoice, out_refund)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "name", "issue_date": "invoice_date", "due_date": "invoice_date_due", "currency": "currency_id", "net_amount": "amount_untaxed", "tax_amount": "amount_tax", "total_amount": "amount_total", "amount_paid": "amount_total - amount_residual" },
+      "derived": { "status": "state draft ? draft : cancel ? void : payment_state (not_paid→issued, partial→part_paid, paid/in_payment→paid)" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "partner_id" }],
+      "modified_field": "write_date"
+    },
+    {
+      "source": "account.move (in_invoice, in_refund)",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "ref", "issue_date": "invoice_date", "due_date": "invoice_date_due", "currency": "currency_id", "net_amount": "amount_untaxed", "tax_amount": "amount_tax", "total_amount": "amount_total", "amount_paid": "amount_total - amount_residual" },
+      "derived": { "status": "state draft ? draft : cancel ? void : payment_state (not_paid→issued, partial→part_paid, paid/in_payment→paid)" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "partner_id" }, { "rel_type": "invoiced_against", "to": "invoice_origin (purchase order)" }],
+      "modified_field": "write_date"
+    },
+    {
+      "source": "account.payment",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "name", "amount": "amount", "currency": "currency_id", "on": "date", "method": "journal type bank → bank_transfer, else other" },
+      "derived": { "direction": "payment_type inbound ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "reconciled_invoice_ids or reconciled_bill_ids" }],
+      "modified_field": "write_date"
+    }
+  ],
+  "reconcile": {
+    "counts": ["res.partner", "account.move open", "purchase.order open", "crm.lead open", "sale.order open"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "deal": ["amount"], "sales_order": ["amount"] }
+  }
+}

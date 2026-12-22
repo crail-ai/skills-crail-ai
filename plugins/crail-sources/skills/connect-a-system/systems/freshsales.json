@@ -1,0 +1,51 @@
+{
+  "system": "freshsales",
+  "objects": [
+    {
+      "source": "sales_accounts",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "website": "website",
+        "domain": "domain of website",
+        "country": "country",
+        "address": "address + city + zipcode"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "owner_id (matched by email)" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "email",
+        "phone": "work_number or mobile_number",
+        "job_title": "job_title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "sales_accounts[].id" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "deals",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "stage": "deal_stage_id name mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "amount",
+        "currency": "currency_id code",
+        "probability": "probability",
+        "expected_close": "expected_close",
+        "lost_reason": "deal_reason_id name"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "sales_account_id" }],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": { "counts": ["sales_accounts", "contacts", "deals"], "totals": { "deal": ["amount"] } }
+}

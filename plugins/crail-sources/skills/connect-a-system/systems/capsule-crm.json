@@ -1,0 +1,65 @@
+{
+  "system": "capsule-crm",
+  "objects": [
+    {
+      "source": "parties (organisation)",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "website": "websites[URL].address",
+        "domain": "domain of website",
+        "country": "addresses[0].country",
+        "address": "addresses[0].street + city + zip"
+      },
+      "derived": { "roles": "tags: Customer→[customer], Supplier→[supplier], Partner→[partner], else [prospect]" },
+      "relationships": [{ "rel_type": "owned_by", "to": "owner (matched by email)" }],
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "parties (person)",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "firstName + ' ' + lastName",
+        "email": "emailAddresses[0].address",
+        "phone": "phoneNumbers[0].number",
+        "job_title": "jobTitle"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "organisation.id" }],
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "opportunities",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "stage": "milestone.name mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "value.amount (× duration when recurring)",
+        "currency": "value.currency",
+        "probability": "probability",
+        "expected_close": "expectedCloseOn",
+        "lost_reason": "lostReason.name"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "party.id" }],
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "projects (cases)",
+      "crail_type": "project",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "status": "status OPEN→active, CLOSED→done",
+        "end_date": "closedOn"
+      },
+      "constants": { "kind": "customer_delivery" },
+      "relationships": [{ "rel_type": "for_customer", "to": "party.id" }],
+      "modified_field": "updatedAt"
+    }
+  ],
+  "reconcile": { "counts": ["organisations", "people", "opportunities", "projects"], "totals": { "deal": ["amount"] } }
+}

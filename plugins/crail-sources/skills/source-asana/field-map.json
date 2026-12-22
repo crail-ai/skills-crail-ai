@@ -1,0 +1,29 @@
+{
+  "system": "asana",
+  "objects": [
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": ["name"],
+      "external_id": "gid",
+      "fields": { "name": "name", "start_date": "start_on", "end_date": "due_on" },
+      "derived": { "status": "archived ? done : active" },
+      "relationships": [{ "rel_type": "owned_by", "to": "owner, resolved by email" }],
+      "modified_field": "modified_at"
+    }
+  ],
+  "commitments": {
+    "source": "tasks matching the promise rule agreed with the person",
+    "created_with": "commitment_create, after the person confirms",
+    "fields": { "title": "name", "due": "due_on", "owner_id": "assignee, resolved by email", "subject_id": "the project record" },
+    "derived": {
+      "kind": "customer promise ? deliver : task",
+      "direction": "customer promise ? we_owe : internal"
+    },
+    "idempotency_key": "asana:<workspace>:<task gid>",
+    "fulfil_when": "completed == true",
+    "modified_field": "modified_at"
+  },
+  "never_import": ["task notes", "comments", "attachments", "followers"],
+  "reconcile": { "counts": ["projects", "open promise tasks"] }
+}

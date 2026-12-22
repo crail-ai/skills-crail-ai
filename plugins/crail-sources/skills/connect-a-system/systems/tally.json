@@ -1,0 +1,154 @@
+{
+  "system": "tally",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "ledgers under Sundry Debtors",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Ledger name",
+        "tax_id": "GSTIN or VAT number",
+        "country": "Country",
+        "payment_terms_days": "Default credit period (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "ledgers under Sundry Creditors",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Ledger name",
+        "tax_id": "GSTIN or VAT number",
+        "country": "Country",
+        "payment_terms_days": "Default credit period (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Stock Summary or List of Stock Items",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Stock item name",
+        "sku": "Part number, else name",
+        "unit_price": "Standard selling rate"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Outstandings, Receivables (bill-wise)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Bill reference",
+        "issue_date": "Date",
+        "due_date": "Due on",
+        "total_amount": "Opening amount",
+        "amount_paid": "Opening amount - Pending amount"
+      },
+      "derived": {
+        "status": "Pending amount == 0 ? paid : Pending amount < Opening amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Party ledger"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "Outstandings, Payables (bill-wise)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Bill reference",
+        "issue_date": "Date",
+        "due_date": "Due on",
+        "total_amount": "Opening amount",
+        "amount_paid": "Opening amount - Pending amount"
+      },
+      "derived": {
+        "status": "Pending amount == 0 ? paid : Pending amount < Opening amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Party ledger"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "Receipt and Payment vouchers (Day Book)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Voucher type + number",
+        "amount": "Amount",
+        "on": "Date",
+        "method": "bank ledger ? bank_transfer : other"
+      },
+      "derived": {
+        "direction": "Receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "bill adjusted"
+        }
+      ],
+      "modified_field": "Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Outstandings, Payables (bill-wise)",
+      "Outstandings, Receivables (bill-wise)",
+      "Stock Summary or List of Stock Items",
+      "ledgers under Sundry Creditors",
+      "ledgers under Sundry Debtors"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

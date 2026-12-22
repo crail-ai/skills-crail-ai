@@ -1,0 +1,108 @@
+{
+  "system": "mainframe-3270",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "customer or account enquiry",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "Tax or registration number",
+        "country": "Country"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "supplier enquiry",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "Tax number"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "billing or invoice enquiry",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice or bill number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Balance"
+      },
+      "derived": {
+        "status": "Balance == 0 ? paid : Balance < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Account"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "payment or receipt enquiry",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Reference",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "Date"
+      },
+      "derived": {
+        "direction": "receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "items paid"
+        }
+      ],
+      "modified_field": "Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "billing or invoice enquiry",
+      "customer or account enquiry",
+      "supplier enquiry"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

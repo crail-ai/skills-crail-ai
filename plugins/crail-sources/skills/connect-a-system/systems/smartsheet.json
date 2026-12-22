@@ -1,0 +1,80 @@
+{
+  "system": "smartsheet",
+  "objects": [
+    {
+      "source": "sheets or rows that are projects",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "sheet name or primary column",
+        "status": "status column (mapped)",
+        "start_date": "start date column",
+        "end_date": "end date column"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "modifiedAt",
+      "header_hints": [
+        "project",
+        "status",
+        "start",
+        "finish",
+        "budget"
+      ]
+    },
+    {
+      "source": "rows that are tasks",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "primary column",
+        "body": "status, assigned to, due date, row link",
+        "occurred_on": "createdAt"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "sheet (project)"
+        }
+      ],
+      "modified_field": "modifiedAt",
+      "header_hints": [
+        "task",
+        "assigned to",
+        "due",
+        "status"
+      ]
+    },
+    {
+      "source": "rows that are companies",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "company column",
+        "domain": "website or email domain column"
+      },
+      "modified_field": "modifiedAt",
+      "header_hints": [
+        "company",
+        "customer",
+        "supplier",
+        "domain",
+        "website"
+      ]
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "rows per sheet"
+    ]
+  }
+}

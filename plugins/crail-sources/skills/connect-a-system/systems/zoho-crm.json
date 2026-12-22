@@ -1,0 +1,65 @@
+{
+  "system": "zoho-crm",
+  "objects": [
+    {
+      "source": "Accounts",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "Account_Name",
+        "website": "Website",
+        "domain": "domain of Website",
+        "country": "Billing_Country",
+        "address": "Billing_Street + Billing_City + Billing_Code"
+      },
+      "derived": { "roles": "Account_Type == Customer ? [customer] : [prospect]" },
+      "relationships": [{ "rel_type": "owned_by", "to": "Owner (matched by email)" }],
+      "modified_field": "Modified_Time"
+    },
+    {
+      "source": "Contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "First_Name + ' ' + Last_Name",
+        "email": "Email",
+        "phone": "Phone",
+        "job_title": "Title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "Account_Name.id" }],
+      "modified_field": "Modified_Time"
+    },
+    {
+      "source": "Deals",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "Deal_Name",
+        "stage": "Stage (mapped to lead/qualified/proposal/negotiation/won/lost)",
+        "amount": "Amount",
+        "currency": "Currency",
+        "probability": "Probability",
+        "expected_close": "Closing_Date",
+        "lost_reason": "Reason_For_Loss__s",
+        "source": "Lead_Source"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "Account_Name.id" }],
+      "modified_field": "Modified_Time"
+    },
+    {
+      "source": "Products",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": {
+        "name": "Product_Name",
+        "sku": "Product_Code",
+        "unit_price": "Unit_Price",
+        "active": "Product_Active"
+      },
+      "modified_field": "Modified_Time"
+    }
+  ],
+  "reconcile": { "counts": ["Accounts", "Contacts", "Deals"], "totals": { "deal": ["amount"] } }
+}

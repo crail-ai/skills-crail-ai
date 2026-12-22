@@ -1,0 +1,38 @@
+{
+  "system": "soldo",
+  "objects": [
+    {
+      "source": "transactions",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "merchant + ' - ' + notes",
+        "amount": "amount",
+        "currency": "currency",
+        "category": "expense category (mapped)",
+        "incurred_on": "date",
+        "status": "status (mapped)",
+        "cost_centre": "tag or list value"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "date with a look-back"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "transactions"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ]
+    }
+  }
+}

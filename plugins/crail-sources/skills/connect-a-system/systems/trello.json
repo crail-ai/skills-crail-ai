@@ -1,0 +1,46 @@
+{
+  "system": "trello",
+  "objects": [
+    {
+      "source": "boards",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "status": "closed ? done : active"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "dateLastActivity"
+    },
+    {
+      "source": "cards (open, or on chosen lists)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "name",
+        "body": "list name, members, due, shortUrl",
+        "occurred_on": "creation date from card id"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "board (project)"
+        }
+      ],
+      "modified_field": "dateLastActivity"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "boards",
+      "cards"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "system": "excel",
+  "note": "Same header rules as source-google-sheets; one object per worksheet.",
+  "objects": [
+    { "source": "worksheet rows", "crail_type": "company", "match_on": ["domain", "registration_number", "tax_id", "name"], "header_hints": ["company", "account", "customer", "supplier", "domain", "website", "vat", "company number"] },
+    { "source": "worksheet rows", "crail_type": "person", "match_on": ["email"], "personal": ["full_name", "email", "phone"], "header_hints": ["name", "email", "contact", "employee"] },
+    { "source": "worksheet rows", "crail_type": "agreement", "match_on": ["title"], "header_hints": ["contract", "agreement", "renewal", "notice", "start date", "end date", "term"] },
+    { "source": "worksheet rows", "crail_type": "invoice", "match_on": ["number"], "header_hints": ["invoice", "due date", "amount", "paid", "net", "vat", "total"] },
+    { "source": "worksheet rows", "crail_type": "project", "match_on": ["name"], "header_hints": ["project", "status", "budget", "start", "end"] },
+    { "source": "worksheet rows", "crail_type": "product", "match_on": ["sku", "name"], "header_hints": ["product", "sku", "price", "unit price"] }
+  ],
+  "modified_field": "file last-modified time",
+  "reconcile": { "counts": ["rows per worksheet"], "totals": "money columns against the sheet's totals row" }
+}

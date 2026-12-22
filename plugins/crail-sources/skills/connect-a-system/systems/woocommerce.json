@@ -1,0 +1,39 @@
+{
+  "system": "woocommerce",
+  "objects": [
+    {
+      "source": "products and variations",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "name", "sku": "sku", "unit_price": "regular_price", "currency": "store currency", "active": "status == publish" },
+      "derived": { "kind": "virtual ? service : good" },
+      "modified_field": "date_modified"
+    },
+    {
+      "source": "orders (or daily/monthly summaries)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "number",
+        "status": "status (completed/processing→paid, on-hold/pending→issued, refunded/cancelled/failed→void)",
+        "issue_date": "date_created",
+        "currency": "currency",
+        "tax_amount": "total_tax",
+        "total_amount": "total"
+      },
+      "constants": { "direction": "receivable" },
+      "excluded": ["billing", "shipping", "customer_note"],
+      "modified_field": "date_modified"
+    },
+    {
+      "source": "payments on paid orders",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "transaction_id or order number", "amount": "total", "currency": "currency", "on": "date_paid" },
+      "constants": { "direction": "received" },
+      "relationships": [{ "rel_type": "pays", "to": "order" }],
+      "modified_field": "date_modified"
+    }
+  ],
+  "reconcile": { "counts": ["products", "orders"], "totals": { "invoice": ["total_amount"], "payment": ["amount"] } }
+}

@@ -1,0 +1,50 @@
+{
+  "system": "help-scout",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "firstName + ' ' + lastName",
+        "email": "emails[0].value",
+        "job_title": "jobTitle"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "conversations (active and pending, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "'#' + number + ' ' + subject",
+        "body": "status, mailbox, assignee, link; no thread bodies",
+        "occurred_on": "createdAt"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "customer (person)"
+        }
+      ],
+      "modified_field": "userUpdatedAt"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "active conversations"
+    ]
+  }
+}

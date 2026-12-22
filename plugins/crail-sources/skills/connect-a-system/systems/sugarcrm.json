@@ -1,0 +1,52 @@
+{
+  "system": "sugarcrm",
+  "objects": [
+    {
+      "source": "Accounts",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "website": "website",
+        "domain": "domain of website",
+        "country": "billing_address_country",
+        "address": "billing_address_street + billing_address_city + billing_address_postalcode"
+      },
+      "derived": { "roles": "account_type: Customer→[customer], Partner→[partner], Supplier/Vendor→[supplier], else [prospect]" },
+      "relationships": [{ "rel_type": "owned_by", "to": "assigned_user_id (matched by email)" }],
+      "modified_field": "date_modified"
+    },
+    {
+      "source": "Contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "email1",
+        "phone": "phone_work",
+        "job_title": "title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "account_id" }],
+      "modified_field": "date_modified"
+    },
+    {
+      "source": "Opportunities",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "stage": "sales_stage mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "amount",
+        "currency": "currency_id ISO code",
+        "probability": "probability",
+        "expected_close": "date_closed",
+        "source": "lead_source"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "account_id" }],
+      "modified_field": "date_modified"
+    }
+  ],
+  "reconcile": { "counts": ["Accounts", "Contacts", "Opportunities"], "totals": { "deal": ["amount"] } }
+}

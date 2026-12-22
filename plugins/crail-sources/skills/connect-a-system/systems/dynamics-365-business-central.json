@@ -1,0 +1,78 @@
+{
+  "system": "dynamics-365-business-central",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "displayName", "tax_id": "taxRegistrationNumber", "website": "website", "domain": "domain of website or email", "country": "country" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "vendors",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "displayName", "tax_id": "taxRegistrationNumber", "domain": "domain of website or email", "country": "country" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "items",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "displayName", "sku": "number", "unit_price": "unitPrice", "active": "not blocked" },
+      "derived": { "kind": "type == Service ? service : good" },
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "salesOrders",
+      "crail_type": "sales_order",
+      "pack": "order-to-cash",
+      "match_on": ["number"],
+      "fields": { "number": "number", "order_date": "orderDate", "requested_delivery": "requestedDeliveryDate", "customer_po": "externalDocumentNumber", "currency": "currencyCode or local currency", "amount": "totalAmountExcludingTax" },
+      "derived": { "status": "Draft -> draft, Open or Released -> confirmed, partly shipped -> in_fulfilment, fullyShipped -> fulfilled; confirm with the person" },
+      "relationships": [{ "rel_type": "order_for", "to": "customerId" }],
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "purchaseOrders",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "number", "status": "status", "amount": "totalAmountIncludingTax", "currency": "currencyCode or local currency", "expected_date": "requestedReceiptDate" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "vendorId" }],
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "salesInvoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "number", "status": "status (Draft→draft, Open→issued or part_paid, Paid→paid, Canceled→void)", "issue_date": "invoiceDate", "due_date": "dueDate", "currency": "currencyCode or local currency", "net_amount": "totalAmountExcludingTax", "tax_amount": "totalTaxAmount", "total_amount": "totalAmountIncludingTax", "amount_paid": "totalAmountIncludingTax - remainingAmount" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "customerId" }],
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "purchaseInvoices",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "vendorInvoiceNumber", "status": "status", "issue_date": "invoiceDate", "due_date": "dueDate", "currency": "currencyCode or local currency", "net_amount": "totalAmountExcludingTax", "tax_amount": "totalTaxAmount", "total_amount": "totalAmountIncludingTax" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "vendorId" }, { "rel_type": "invoiced_against", "to": "orderNumber" }],
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "customer and vendor payment ledger entries",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "documentNumber", "amount": "abs(amount)", "currency": "currencyCode or local currency", "on": "postingDate" },
+      "derived": { "direction": "customer entry ? received : paid", "method": "bank_transfer unless shown otherwise" },
+      "relationships": [{ "rel_type": "pays", "to": "appliesToInvoiceNumber" }],
+      "modified_field": "lastModifiedDateTime"
+    }
+  ],
+  "reconcile": {
+    "counts": ["customers", "vendors", "open salesInvoices", "open purchaseInvoices", "open purchaseOrders", "open salesOrders"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"], "sales_order": ["amount"] }
+  }
+}

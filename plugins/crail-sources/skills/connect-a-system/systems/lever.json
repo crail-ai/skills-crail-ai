@@ -1,0 +1,40 @@
+{
+  "system": "lever",
+  "objects": [
+    {
+      "source": "opportunities (hired, or those the task needs)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "emails[0]",
+        "job_title": "title of the job applied for or offered"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "candidate"
+      },
+      "filter": "stage or archive reason == hired",
+      "never": [
+        "CV / résumé and attachments",
+        "interview feedback and scorecards",
+        "notes and evaluations",
+        "phone and address",
+        "salary expectations and offer amounts",
+        "diversity and EEO answers",
+        "source social profiles"
+      ],
+      "modified_field": "updated_at_start"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "hired opportunities"
+    ]
+  }
+}

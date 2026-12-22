@@ -1,0 +1,90 @@
+{
+  "system": "payhawk",
+  "objects": [
+    {
+      "source": "suppliers",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "tax_id": "vat number",
+        "country": "country"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "last updated"
+    },
+    {
+      "source": "supplier invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice number",
+        "status": "payment status (mapped)",
+        "issue_date": "issue date",
+        "due_date": "due date",
+        "currency": "currency",
+        "tax_amount": "tax",
+        "total_amount": "total",
+        "amount_paid": "paid amount"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "supplier id"
+        }
+      ],
+      "modified_field": "last updated"
+    },
+    {
+      "source": "expenses",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "merchant + ' - ' + note",
+        "amount": "amount",
+        "currency": "currency",
+        "category": "category (mapped)",
+        "incurred_on": "date",
+        "status": "review and payment status (mapped)",
+        "cost_centre": "team or cost centre"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "last updated, or date with a look-back"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "expenses",
+      "suppliers",
+      "supplier invoices"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ],
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    }
+  }
+}

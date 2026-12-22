@@ -1,0 +1,110 @@
+{
+  "system": "jira-service-management",
+  "objects": [
+    {
+      "source": "organizations",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "domain": "domain of the organisation's customers' email"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "customers (portal users), only those the task needs",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "displayName",
+        "email": "emailAddress"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "organization"
+        }
+      ],
+      "modified_field": null
+    },
+    {
+      "source": "customer requests (issues in customer-facing service projects)",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "key",
+        "subject": "summary",
+        "opened_at": "created",
+        "resolved_at": "resolutiondate",
+        "category": "request type"
+      },
+      "derived": {
+        "status": "by status category and name, agreed with the person: waiting for support or in progress -> open, waiting for customer -> waiting, resolved or done -> resolved, closed or cancelled -> closed; a new request not yet picked up -> new",
+        "priority": "Highest -> urgent, High -> high, Medium -> normal, Low and Lowest -> low (schemes vary; confirm)",
+        "channel": "request channel (portal, email, api, jira), where returned",
+        "first_response_at": "the 'Time to first response' SLA's completed cycle stop time, where the project uses that SLA"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "organization (company)"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "reporter (if brought in as a person)"
+        }
+      ],
+      "never_import": [
+        "descriptions and comments",
+        "internal IT and HR service desks unless asked"
+      ],
+      "modified_field": "updated"
+    },
+    {
+      "source": "requests (issues in service projects)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "key + ' ' + summary",
+        "body": "status, request type, priority, assignee, link; no comment bodies",
+        "occurred_on": "created"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "organization (company)"
+        }
+      ],
+      "modified_field": "updated",
+      "fallback": "only when the support pack (case type) is not installed and the person does not want it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "organizations",
+      "open requests per service project (cases)"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "system": "gorgias",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "email"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updated_datetime"
+    },
+    {
+      "source": "tickets (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "'#' + id + ' ' + subject",
+        "body": "status, channel, assignee, tags, link; no message bodies",
+        "occurred_on": "created_datetime"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "customer (person)"
+        }
+      ],
+      "modified_field": "updated_datetime"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "open tickets"
+    ]
+  }
+}

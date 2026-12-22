@@ -1,0 +1,41 @@
+{
+  "system": "google-workspace",
+  "objects": [
+    {
+      "source": "users",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name.fullName",
+        "email": "primaryEmail",
+        "job_title": "organizations[primary].title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "account_status": "suspended / archived"
+      },
+      "never": [
+        "recovery email and phone",
+        "home address",
+        "custom schema fields holding HR data",
+        "employee id (unless used for matching with HR)",
+        "last login times beyond what an access or seat review needs"
+      ],
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "active users",
+      "suspended users"
+    ]
+  }
+}

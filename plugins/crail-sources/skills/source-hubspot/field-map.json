@@ -1,0 +1,34 @@
+{
+  "system": "hubspot",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": { "name": "name", "domain": "domain", "website": "website", "country": "country", "address": "address" },
+      "derived": { "roles": "lifecyclestage == customer ? [customer] : [prospect]" },
+      "modified_field": "hs_lastmodifieddate"
+    },
+    {
+      "source": "contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": { "full_name": "firstname + ' ' + lastname", "email": "email", "phone": "phone", "job_title": "jobtitle" },
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "associated company" }],
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "tickets (Service Hub; open, or chosen)",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": ["number"],
+      "fields": { "number": "hs_object_id", "subject": "subject", "opened_at": "createdate", "resolved_at": "closed_date", "category": "hs_ticket_category" },
+      "derived": { "status": "hs_pipeline_stage mapped with the person (default pipeline: New -> new, Waiting on contact -> waiting, Waiting on us -> open, Closed -> closed)", "priority": "hs_ticket_priority: LOW -> low, MEDIUM -> normal, HIGH -> high, URGENT -> urgent", "channel": "source_type, lower-cased (email, chat, form, phone)", "first_response_at": "the first agent reply date property, where the portal has it" },
+      "relationships": [{ "rel_type": "case_for", "to": "associated company" }, { "rel_type": "raised_by", "to": "associated contact" }],
+      "never_import": ["content", "emails and conversation threads"],
+      "modified_field": "hs_lastmodifieddate"
+    }
+  ],
+  "reconcile": { "counts": ["companies", "contacts", "open tickets"] }
+}

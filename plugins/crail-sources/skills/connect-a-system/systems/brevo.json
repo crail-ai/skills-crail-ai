@@ -1,0 +1,45 @@
+{
+  "system": "brevo",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "attributes.name",
+        "domain": "attributes.domain"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "attributes.owner (matched by email)" }],
+      "modified_field": null
+    },
+    {
+      "source": "contacts linked to a company or deal",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "attributes.FIRSTNAME + ' ' + attributes.LASTNAME",
+        "email": "email"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "consent": { "fields": ["emailBlacklisted", "smsBlacklisted"], "owned_by_source": true },
+      "relationships": [{ "rel_type": "works_at", "to": "linked company id" }],
+      "modified_field": "modifiedAt"
+    },
+    {
+      "source": "deals",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "attributes.deal_name",
+        "stage": "attributes.deal_stage mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "attributes.amount",
+        "currency": "account currency",
+        "expected_close": "attributes.close_date"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "linked company id" }, { "rel_type": "owned_by", "to": "attributes.deal_owner (matched by email)" }],
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["companies", "contacts", "deals"], "totals": { "deal": ["amount"] } }
+}

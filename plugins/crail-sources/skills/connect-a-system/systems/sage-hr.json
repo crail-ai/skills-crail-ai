@@ -1,0 +1,48 @@
+{
+  "system": "sage-hr",
+  "objects": [
+    {
+      "source": "employees",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "email",
+        "job_title": "position"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "employment status",
+        "start_date": "employment_start_date",
+        "end_date": "termination date",
+        "department": "team"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "employees"
+    ]
+  }
+}

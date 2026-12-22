@@ -1,0 +1,140 @@
+{
+  "system": "maxio",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "organization or first_name + ' ' + last_name",
+        "domain": "domain of email",
+        "country": "country",
+        "address": "address + city + zip",
+        "tax_id": "vat_number"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "products and price points",
+      "crail_type": "product",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "sku": "handle",
+        "kind": "subscription",
+        "unit_price": "price_in_cents / 100",
+        "active": "archived_at is empty"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "subscriptions",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "customer name + ' ' + product name",
+        "status": "state in (active, trialing, past_due, soft_failure, awaiting_signup) ? active : terminated",
+        "start_date": "activated_at",
+        "end_date": "canceled_at or expires_at",
+        "currency": "currency"
+      },
+      "constants": {
+        "kind": "customer_contract",
+        "renewal": "auto"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "customer"
+        }
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "number",
+        "status": "status (draft→draft, open/pending→issued, paid→paid, voided→void, canceled→void)",
+        "issue_date": "issue_date",
+        "due_date": "due_date",
+        "currency": "currency",
+        "net_amount": "subtotal_amount",
+        "tax_amount": "tax_amount",
+        "total_amount": "total_amount",
+        "amount_paid": "paid_amount"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "customer_id"
+        },
+        {
+          "rel_type": "under",
+          "to": "subscription_id"
+        }
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "payments (from invoice payments or transactions)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "transaction_id",
+        "amount": "amount",
+        "currency": "currency",
+        "on": "applied_at",
+        "method": "payment_method.type (credit_card→card, bank_account→direct_debit, check→cheque, else other)"
+      },
+      "derived": {
+        "direction": "refund ? paid : received"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "invoice uid"
+        }
+      ],
+      "modified_field": "applied_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "subscriptions",
+      "invoices"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

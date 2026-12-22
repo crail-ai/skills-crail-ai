@@ -1,0 +1,35 @@
+{
+  "system": "sharepoint",
+  "objects": [
+    {
+      "source": "contract items in the library",
+      "crail_type": "agreement",
+      "match_on": ["title"],
+      "external_id": "item id",
+      "library_column_hints": {
+        "title": ["Title", "Contract name"],
+        "kind": ["Contract type", "Document type"],
+        "status": ["Status"],
+        "value": ["Value", "Contract value"],
+        "start_date": ["Start date", "Effective date"],
+        "end_date": ["Expiry date", "End date"],
+        "notice_period_days": ["Notice period"]
+      },
+      "read_from_document": "as source-drive; check library columns against the document",
+      "provenance": "model_judgement for document terms, import for confirmed library columns",
+      "relationships": [{ "rel_type": "party_to", "from": "the counterparty company" }],
+      "document": { "kind": "contract", "idempotency_key": "sharepoint:<item id>:<lastModifiedDateTime>" },
+      "modified_field": "lastModifiedDateTime"
+    },
+    {
+      "source": "parties named in the contracts or the Counterparty column",
+      "crail_type": "company",
+      "match_on": ["domain", "registration_number", "name"],
+      "external_id": "party:<normalised name>",
+      "fields": { "name": "party name", "registration_number": "company number, if stated" }
+    }
+  ],
+  "never_import": ["Created By and Modified By people beyond the owner", "personnel files unless the people role asks"],
+  "hand_over": ["crail-legal/extract-obligations", "crail-legal/renewals-and-notices"],
+  "reconcile": { "counts": ["contract items"], "totals": { "agreement": ["value"] } }
+}

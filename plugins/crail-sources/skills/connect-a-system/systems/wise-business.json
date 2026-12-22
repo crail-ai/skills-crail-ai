@@ -1,0 +1,56 @@
+{
+  "system": "wise-business",
+  "objects": [
+    {
+      "source": "balances (per currency)",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "'Wise ' + currency + ' balance'",
+        "currency": "currency",
+        "balance": "amount.value",
+        "balance_as_of": "read time"
+      },
+      "constants": {
+        "institution": "Wise"
+      },
+      "modified_field": "read time"
+    },
+    {
+      "source": "statement entries (balance statement)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "referenceNumber",
+        "amount": "amount.value",
+        "currency": "amount.currency",
+        "on": "date",
+        "method": "type (CARD→card, TRANSFER/DEPOSIT→bank_transfer, DIRECT_DEBIT→direct_debit, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "date (statement interval)"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

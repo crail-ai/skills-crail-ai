@@ -1,0 +1,67 @@
+{
+  "system": "acumatica",
+  "objects": [
+    {
+      "source": "Customer",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "CustomerName", "tax_id": "TaxRegistrationID", "website": "MainContact.WebSite", "domain": "domain of MainContact.WebSite or Email", "country": "MainContact.Address.Country", "payment_terms_days": "Terms (days)" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "Vendor",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "VendorName", "tax_id": "TaxRegistrationID", "domain": "domain of MainContact.Email", "country": "MainContact.Address.Country", "payment_terms_days": "Terms (days)" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "StockItem and NonStockItem",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "Description", "sku": "InventoryID", "unit_price": "DefaultPrice", "active": "ItemStatus == Active" },
+      "derived": { "kind": "StockItem ? good : service" },
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "PurchaseOrder",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "OrderType + ' ' + OrderNbr", "status": "Status", "amount": "OrderTotal", "currency": "CurrencyID", "expected_date": "PromisedOn", "description": "Description" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "VendorID" }],
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "Invoice (AR)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "ReferenceNbr", "issue_date": "Date", "due_date": "DueDate", "currency": "CurrencyID", "tax_amount": "TaxTotal", "total_amount": "Amount", "amount_paid": "Amount - Balance" },
+      "derived": { "status": "Status (On Hold→draft, Pending Approval→awaiting_approval, Open→issued or part_paid, Closed→paid, Voided→void)" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CustomerID" }],
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "Bill (AP)",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "VendorRef", "issue_date": "Date", "due_date": "DueDate", "currency": "CurrencyID", "total_amount": "Amount", "amount_paid": "Amount - Balance" },
+      "derived": { "status": "Status (On Hold→draft, Pending Approval→awaiting_approval, Open→issued or part_paid, Closed→paid, Voided→void)" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Vendor" }, { "rel_type": "invoiced_against", "to": "linked purchase order" }],
+      "modified_field": "LastModifiedDateTime"
+    },
+    {
+      "source": "Payment (AR) and Check (AP)",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "Type + ' ' + ReferenceNbr", "amount": "PaymentAmount", "currency": "CurrencyID", "on": "ApplicationDate", "method": "PaymentMethod (mapped)" },
+      "derived": { "direction": "AR payment ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "DocumentsToApply[].ReferenceNbr" }],
+      "modified_field": "LastModifiedDateTime"
+    }
+  ],
+  "reconcile": { "counts": ["Customer", "Vendor", "open Invoice", "open Bill", "open PurchaseOrder"], "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"] } }
+}

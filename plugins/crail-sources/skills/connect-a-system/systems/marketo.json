@@ -1,0 +1,34 @@
+{
+  "system": "marketo",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "company",
+        "website": "website",
+        "domain": "domain of website",
+        "country": "billingCountry",
+        "address": "billingStreet + billingCity + billingPostalCode"
+      },
+      "modified_field": "updatedAt"
+    },
+    {
+      "source": "leads matching existing people or companies",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "firstName + ' ' + lastName",
+        "email": "email",
+        "job_title": "title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "consent": { "fields": ["unsubscribed", "marketingSuspended", "emailInvalid"], "owned_by_source": true },
+      "relationships": [{ "rel_type": "works_at", "to": "company (by name or CRM account id)" }],
+      "modified_field": "updatedAt"
+    }
+  ],
+  "reconcile": { "counts": ["leads", "companies"] }
+}

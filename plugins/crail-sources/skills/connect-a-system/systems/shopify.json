@@ -1,0 +1,40 @@
+{
+  "system": "shopify",
+  "objects": [
+    {
+      "source": "products and variants",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "title + variant title", "sku": "variant.sku", "unit_price": "variant.price", "currency": "shop currency", "active": "status == active" },
+      "constants": { "kind": "good" },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "orders (or daily/monthly summaries)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "name (e.g. #1001) or summary number",
+        "status": "financial_status (paid→paid, partially_paid→part_paid, pending/authorized→issued, refunded/voided→void)",
+        "issue_date": "created_at",
+        "currency": "currency",
+        "net_amount": "subtotal_price",
+        "tax_amount": "total_tax",
+        "total_amount": "total_price",
+        "amount_paid": "total_price - total_outstanding"
+      },
+      "constants": { "direction": "receivable" },
+      "excluded": ["customer", "billing_address", "shipping_address", "email", "phone"],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "Shopify Payments payouts",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "id", "amount": "amount", "currency": "currency", "on": "date" },
+      "constants": { "direction": "received", "method": "card" },
+      "modified_field": "date"
+    }
+  ],
+  "reconcile": { "counts": ["products", "orders"], "totals": { "invoice": ["total_amount"], "payment": ["amount"] } }
+}

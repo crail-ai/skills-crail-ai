@@ -1,0 +1,66 @@
+{
+  "system": "quickbooks",
+  "objects": [
+    {
+      "source": "Customer",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "external_id": "customer:<Id>",
+      "fields": { "name": "CompanyName or DisplayName", "website": "WebAddr.URI", "country": "BillAddr.Country" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "MetaData.LastUpdatedTime"
+    },
+    {
+      "source": "Vendor",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "external_id": "vendor:<Id>",
+      "fields": { "name": "CompanyName or DisplayName", "website": "WebAddr.URI", "country": "BillAddr.Country", "tax_id": "TaxIdentifier" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "MetaData.LastUpdatedTime"
+    },
+    {
+      "source": "Invoice",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "external_id": "invoice:<Id>",
+      "fields": { "number": "DocNumber", "issue_date": "TxnDate", "due_date": "DueDate", "currency": "CurrencyRef.value", "total_amount": "TotalAmt", "tax_amount": "TxnTaxDetail.TotalTax" },
+      "derived": { "direction": "receivable", "amount_paid": "TotalAmt - Balance", "status": "see queries.md" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CustomerRef" }],
+      "modified_field": "MetaData.LastUpdatedTime"
+    },
+    {
+      "source": "Bill",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "external_id": "bill:<Id>",
+      "fields": { "number": "DocNumber", "issue_date": "TxnDate", "due_date": "DueDate", "currency": "CurrencyRef.value", "total_amount": "TotalAmt" },
+      "derived": { "direction": "payable", "amount_paid": "TotalAmt - Balance", "status": "see queries.md" },
+      "relationships": [{ "rel_type": "billed_to", "to": "VendorRef" }],
+      "modified_field": "MetaData.LastUpdatedTime"
+    },
+    {
+      "source": "Payment and BillPayment",
+      "crail_type": "payment",
+      "pack": "order-to-cash",
+      "match_on": ["reference"],
+      "fields": { "reference": "PaymentRefNum or DocNumber or Id", "amount": "TotalAmt", "on": "TxnDate", "currency": "CurrencyRef.value" },
+      "derived": { "direction": "Payment ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "Line[].LinkedTxn" }],
+      "modified_field": "MetaData.LastUpdatedTime"
+    },
+    {
+      "source": "Account (Bank)",
+      "crail_type": "bank_account",
+      "pack": "cash-forecast",
+      "match_on": ["name", "currency"],
+      "fields": { "name": "Name", "currency": "CurrencyRef.value", "balance": "CurrentBalance" },
+      "derived": { "balance_as_of": "date read" }
+    }
+  ],
+  "never_import": ["full bank account numbers", "customer contact persons unless the task needs them"],
+  "reconcile": {
+    "counts": ["customers", "vendors", "invoices", "bills", "payments", "bank accounts"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "payment": ["amount"], "bank_account": ["balance"] }
+  }
+}

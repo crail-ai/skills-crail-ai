@@ -1,0 +1,54 @@
+{
+  "system": "truelayer",
+  "objects": [
+    {
+      "source": "accounts (Data API)",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "display_name + ' ••' + last 4 of account_number.number or iban",
+        "institution": "provider.display_name",
+        "currency": "currency",
+        "balance": "balance.current",
+        "balance_as_of": "balance.update_timestamp"
+      },
+      "modified_field": "balance.update_timestamp"
+    },
+    {
+      "source": "accounts/{id}/transactions",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "transaction_id",
+        "amount": "amount",
+        "currency": "currency",
+        "on": "timestamp",
+        "method": "transaction_category / transaction_type (DIRECT_DEBIT→direct_debit, CARD/PURCHASE→card, TRANSFER→bank_transfer, CHEQUE→cheque, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "timestamp (read from the last cursor date minus a few days)"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

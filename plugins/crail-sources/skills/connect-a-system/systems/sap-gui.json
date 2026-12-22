@@ -1,0 +1,183 @@
+{
+  "system": "sap-gui",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "customer list (S_ALR_87012179) or XD03",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name 1",
+        "tax_id": "VAT registration number (STCEG)",
+        "country": "Country",
+        "payment_terms_days": "terms of payment (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "vendor list (S_ALR_87012086) or XK03",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name 1",
+        "tax_id": "VAT registration number (STCEG)",
+        "country": "Country",
+        "payment_terms_days": "terms of payment (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "cost centre report (KS13)",
+      "crail_type": "cost_centre",
+      "match_on": [
+        "code"
+      ],
+      "fields": {
+        "code": "Cost Center",
+        "name": "Name",
+        "active": "valid to >= today"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "purchase order lists (ME2N, ME2L, ME2K)",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Purchasing Document",
+        "status": "still to be delivered or invoiced",
+        "amount": "Net Order Value",
+        "currency": "Currency",
+        "cost_centre": "Cost Center (account assignment)",
+        "expected_date": "Delivery Date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Vendor"
+        },
+        {
+          "rel_type": "charged_to",
+          "to": "Cost Center"
+        }
+      ],
+      "modified_field": "Document Date"
+    },
+    {
+      "source": "material documents (MB51, movement type 101)",
+      "crail_type": "goods_receipt",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "number": "Material Document + '/' + Year",
+        "received_on": "Posting Date",
+        "amount": "Amount in LC",
+        "currency": "Currency"
+      },
+      "relationships": [
+        {
+          "rel_type": "received_against",
+          "to": "Purchase Order"
+        }
+      ],
+      "modified_field": "Posting Date"
+    },
+    {
+      "source": "customer line items (FBL5N)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Document Number (with company code and year)",
+        "issue_date": "Document Date",
+        "due_date": "Net Due Date",
+        "currency": "Document Currency",
+        "total_amount": "Amount in DC"
+      },
+      "derived": {
+        "status": "cleared ? paid : reversed ? void : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Customer"
+        }
+      ],
+      "modified_field": "Posting Date"
+    },
+    {
+      "source": "vendor line items (FBL1N)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Reference",
+        "issue_date": "Document Date",
+        "due_date": "Net Due Date",
+        "currency": "Document Currency",
+        "total_amount": "Amount in DC"
+      },
+      "derived": {
+        "status": "payment block set ? awaiting_approval : cleared ? paid : reversed ? void : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Vendor"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "Purchasing Document"
+        }
+      ],
+      "modified_field": "Posting Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customer line items (FBL5N)",
+      "customer list (S_ALR_87012179) or XD03",
+      "purchase order lists (ME2N, ME2L, ME2K)",
+      "vendor line items (FBL1N)",
+      "vendor list (S_ALR_87012086) or XK03"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

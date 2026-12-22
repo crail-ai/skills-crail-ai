@@ -1,0 +1,74 @@
+{
+  "system": "remote",
+  "objects": [
+    {
+      "source": "employments",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "full name",
+        "email": "work email",
+        "job_title": "job title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "derived": {
+        "relationship": "type == contractor ? contractor : employee"
+      },
+      "only_if_needed": {
+        "employment_status": "status (active, pending, offboarded)",
+        "start_date": "provisional start date",
+        "end_date": "end date",
+        "department": "department"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "updated at, where offered"
+    },
+    {
+      "source": "employment contracts",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "worker name + ' employment'",
+        "kind": "type == contractor ? statement_of_work : employment",
+        "status": "status (active→active, offboarded→terminated, pending/onboarding→negotiating)",
+        "start_date": "start date",
+        "end_date": "end date"
+      },
+      "never": [
+        "salary and compensation",
+        "bank details",
+        "identity and tax documents"
+      ],
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "the worker (person)"
+        }
+      ],
+      "modified_field": "updated at, where offered"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "employments"
+    ]
+  }
+}

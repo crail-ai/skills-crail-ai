@@ -1,0 +1,57 @@
+{
+  "system": "freeagent",
+  "objects": [
+    {
+      "source": "contacts",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "organisation_name", "tax_id": "sales_tax_registration_number", "domain": "domain of email", "country": "country", "payment_terms_days": "default_payment_terms_in_days" },
+      "derived": { "roles": "has invoices ? customer; has bills ? supplier" },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": ["external_id"],
+      "fields": { "name": "name", "status": "status (Active→active, Completed→done, Cancelled→cancelled, Hidden→on_hold)", "start_date": "starts_on", "end_date": "ends_on", "budget": "budget", "currency": "currency" },
+      "constants": { "kind": "customer_delivery" },
+      "relationships": [{ "rel_type": "for_customer", "to": "contact" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "reference", "status": "status (Draft→draft, Scheduled/Sent/Overdue→issued, Paid→paid, Cancelled→void)", "issue_date": "dated_on", "due_date": "due_on", "currency": "currency", "net_amount": "net_value", "tax_amount": "sales_tax_value", "total_amount": "total_value", "amount_paid": "paid_value" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "contact" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "bills",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "reference", "status": "status", "issue_date": "dated_on", "due_date": "due_on", "currency": "currency", "total_amount": "total_value", "amount_paid": "paid_value" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "contact" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "bank_transaction_explanations",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "description or url", "amount": "abs(gross_value)", "currency": "bank account currency", "on": "dated_on" },
+      "derived": { "direction": "paid_invoice ? received : paid", "method": "bank_transfer" },
+      "relationships": [{ "rel_type": "pays", "to": "paid_invoice or paid_bill" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "bank_accounts",
+      "crail_type": "bank_account",
+      "match_on": ["external_id"],
+      "fields": { "name": "name + ' ••' + last 4 of account_number", "institution": "bank_name", "currency": "currency", "balance": "current_balance", "balance_as_of": "date read" },
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["contacts", "invoices", "bills", "projects"], "totals": { "invoice": ["total_amount", "amount_paid"], "bank_account": ["balance"] } }
+}

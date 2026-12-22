@@ -1,0 +1,40 @@
+{
+  "system": "ashby",
+  "objects": [
+    {
+      "source": "candidates (hired, or those the task needs)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "primaryEmailAddress",
+        "job_title": "title of the job applied for or offered"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "candidate"
+      },
+      "filter": "application status == Hired",
+      "never": [
+        "CV / résumé and attachments",
+        "interview feedback and scorecards",
+        "notes and evaluations",
+        "phone and address",
+        "salary expectations and offer amounts",
+        "diversity and EEO answers",
+        "source social profiles"
+      ],
+      "modified_field": "updatedAt / sync token, where the connector offers it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "hired candidates"
+    ]
+  }
+}

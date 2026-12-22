@@ -1,0 +1,54 @@
+{
+  "system": "yapily",
+  "objects": [
+    {
+      "source": "accounts",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "nickname or accountNames[0] + ' ••' + last 4 of accountIdentifications",
+        "institution": "institution id",
+        "currency": "currency",
+        "balance": "balance (or accountBalances, closing booked)",
+        "balance_as_of": "balance dateTime"
+      },
+      "modified_field": "read time"
+    },
+    {
+      "source": "accounts/{id}/transactions (booked only)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "id or reference",
+        "amount": "transactionAmount.amount",
+        "currency": "transactionAmount.currency",
+        "on": "bookingDateTime",
+        "method": "isoBankTransactionCode or proprietaryBankTransactionCode (direct debit→direct_debit, card→card, transfer→bank_transfer, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "bookingDateTime"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

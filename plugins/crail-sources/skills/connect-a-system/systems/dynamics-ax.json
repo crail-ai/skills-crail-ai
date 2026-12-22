@@ -1,0 +1,187 @@
+{
+  "system": "dynamics-ax",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "All customers",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT number",
+        "country": "Country/region",
+        "payment_terms_days": "Terms of payment (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "Modified date and time"
+    },
+    {
+      "source": "All vendors",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT number",
+        "country": "Country/region",
+        "payment_terms_days": "Terms of payment (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "Modified date and time"
+    },
+    {
+      "source": "financial dimension values (cost centre or department)",
+      "crail_type": "cost_centre",
+      "match_on": [
+        "code"
+      ],
+      "fields": {
+        "code": "Dimension value",
+        "name": "Description",
+        "active": "not Suspended"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "All purchase orders",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Purchase order",
+        "status": "Approval status and Status",
+        "amount": "Amount",
+        "currency": "Currency",
+        "expected_date": "Delivery date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Vendor account"
+        },
+        {
+          "rel_type": "charged_to",
+          "to": "financial dimension CostCenter"
+        }
+      ],
+      "modified_field": "Created date and time"
+    },
+    {
+      "source": "Customer transactions or Open transactions (invoices)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice (with legal entity)",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Remaining amount"
+      },
+      "derived": {
+        "status": "Remaining amount == 0 ? paid : Remaining amount < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Customer account"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "Vendor transactions or Open transactions (invoices)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Invoice (vendor's)",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount (sign reversed)",
+        "amount_paid": "Amount - Remaining amount (sign reversed)"
+      },
+      "derived": {
+        "status": "Remaining amount == 0 ? paid : Remaining amount < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Vendor account"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "Purchase order"
+        }
+      ],
+      "modified_field": "Date"
+    },
+    {
+      "source": "customer and vendor payment vouchers",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Voucher",
+        "amount": "Amount (absolute)",
+        "currency": "Currency",
+        "on": "Date"
+      },
+      "derived": {
+        "direction": "customer transaction ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "settled invoice"
+        }
+      ],
+      "modified_field": "Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "All customers",
+      "All purchase orders",
+      "All vendors",
+      "Customer transactions or Open transactions (invoices)",
+      "Vendor transactions or Open transactions (invoices)"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

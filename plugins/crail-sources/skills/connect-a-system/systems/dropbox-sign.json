@@ -1,0 +1,33 @@
+{
+  "system": "dropbox-sign",
+  "objects": [
+    {
+      "source": "signature requests (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "title or subject",
+        "status": "is_complete → signed",
+        "start_date": "last signed-at time"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "created time (re-read open requests)",
+      "constants": {
+        "kind": "other (set with the person: customer_contract, supplier_contract, nda, employment...)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "signature requests completed"
+    ]
+  }
+}

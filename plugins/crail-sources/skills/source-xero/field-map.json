@@ -1,0 +1,64 @@
+{
+  "system": "xero",
+  "objects": [
+    {
+      "source": "contacts",
+      "crail_type": "company",
+      "match_on": ["tax_id", "registration_number", "domain", "name"],
+      "fields": {
+        "name": "Name",
+        "tax_id": "TaxNumber",
+        "registration_number": "CompanyNumber",
+        "website": "Website",
+        "country": "Addresses[0].Country",
+        "payment_terms_days": "PaymentTerms.Sales.Day"
+      },
+      "derived": { "roles": "IsCustomer ? [customer] : [] + IsSupplier ? [supplier] : []" },
+      "modified_field": "UpdatedDateUTC"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "InvoiceNumber",
+        "issue_date": "Date",
+        "due_date": "DueDate",
+        "currency": "CurrencyCode",
+        "net_amount": "SubTotal",
+        "tax_amount": "TotalTax",
+        "total_amount": "Total",
+        "amount_paid": "AmountPaid"
+      },
+      "derived": {
+        "direction": "Type == ACCREC ? receivable : payable",
+        "status": "see queries.md, Invoice status"
+      },
+      "relationships": [{ "rel_type": "billed_to", "to": "Contact.ContactID" }],
+      "modified_field": "UpdatedDateUTC"
+    },
+    {
+      "source": "payments",
+      "crail_type": "payment",
+      "pack": "order-to-cash",
+      "match_on": ["reference"],
+      "fields": { "reference": "Reference or PaymentID", "amount": "Amount", "on": "Date", "currency": "Invoice.CurrencyCode" },
+      "derived": { "direction": "PaymentType == ACCRECPAYMENT ? received : paid", "method": "other" },
+      "relationships": [{ "rel_type": "pays", "to": "Invoice.InvoiceID" }],
+      "modified_field": "UpdatedDateUTC"
+    },
+    {
+      "source": "bank accounts and bank summary",
+      "crail_type": "bank_account",
+      "pack": "cash-forecast",
+      "match_on": ["name", "currency"],
+      "fields": { "name": "Name", "currency": "CurrencyCode", "balance": "bank summary closing balance", "balance_as_of": "report date" },
+      "constants": { "institution": "from the account name or ask" }
+    }
+  ],
+  "never_import": ["contact persons' personal phone numbers", "full bank account numbers", "line item descriptions unless asked"],
+  "reconcile": {
+    "counts": ["contacts", "invoices", "payments", "bank accounts"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "payment": ["amount"], "bank_account": ["balance"] }
+  }
+}

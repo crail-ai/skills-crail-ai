@@ -1,0 +1,19 @@
+{
+  "name": "crail-ops",
+  "version": "0.1.0",
+  "description": "Operations on Crail: stock held and promised with reorders raised in time, and projects with owned milestones and cost and hours tracked against budget.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "operations",
+    "inventory",
+    "stock",
+    "projects"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

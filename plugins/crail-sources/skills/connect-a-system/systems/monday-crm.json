@@ -1,0 +1,50 @@
+{
+  "system": "monday-crm",
+  "objects": [
+    {
+      "source": "Accounts board items",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "item name",
+        "domain": "Domain or domain of Website",
+        "website": "Website",
+        "country": "Country",
+        "address": "Address"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "Account owner (matched by email)" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "Contacts board items",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "item name",
+        "email": "Email",
+        "phone": "Phone",
+        "job_title": "Title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "Accounts connect column" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "Deals board items",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "item name",
+        "stage": "Stage status label (or group) mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "Deal value",
+        "currency": "Currency or the value column's unit",
+        "probability": "Close probability",
+        "expected_close": "Expected close date"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "Accounts connect column" }, { "rel_type": "owned_by", "to": "Owner (matched by email)" }],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": { "counts": ["Accounts", "Contacts", "Deals"], "totals": { "deal": ["amount"] } }
+}

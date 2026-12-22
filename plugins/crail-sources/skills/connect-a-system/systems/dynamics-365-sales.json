@@ -1,0 +1,63 @@
+{
+  "system": "dynamics-365-sales",
+  "objects": [
+    {
+      "source": "account",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "website": "websiteurl",
+        "domain": "domain of websiteurl",
+        "country": "address1_country",
+        "address": "address1_line1 + address1_city + address1_postalcode"
+      },
+      "derived": { "roles": "customertypecode == Customer ? [customer] : [prospect]" },
+      "relationships": [{ "rel_type": "owned_by", "to": "ownerid (matched by email)" }],
+      "modified_field": "modifiedon"
+    },
+    {
+      "source": "contact",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "firstname + ' ' + lastname",
+        "email": "emailaddress1",
+        "phone": "telephone1",
+        "job_title": "jobtitle"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "parentcustomerid (when an account)" }],
+      "modified_field": "modifiedon"
+    },
+    {
+      "source": "opportunity",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "stage": "statecode Won→won, Lost→lost, else stepname mapped to lead/qualified/proposal/negotiation",
+        "amount": "estimatedvalue",
+        "currency": "transactioncurrencyid.isocurrencycode",
+        "probability": "closeprobability",
+        "expected_close": "estimatedclosedate"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "parentaccountid" }],
+      "modified_field": "modifiedon"
+    },
+    {
+      "source": "product",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": {
+        "name": "name",
+        "sku": "productnumber",
+        "unit_price": "price",
+        "active": "statecode == Active"
+      },
+      "modified_field": "modifiedon"
+    }
+  ],
+  "reconcile": { "counts": ["account", "contact", "opportunity"], "totals": { "deal": ["amount"] } }
+}

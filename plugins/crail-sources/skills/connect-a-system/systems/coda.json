@@ -1,0 +1,9 @@
+{
+  "system": "coda",
+  "objects": [
+    { "source": "table rows", "crail_type": "project", "match_on": ["external_id", "name"], "header_hints": ["project", "initiative", "status", "owner", "start", "end", "budget"], "relationships": [{ "rel_type": "owned_by", "to": "owner (matched by email)" }], "modified_field": "updatedAt" },
+    { "source": "table rows", "crail_type": "company", "match_on": ["domain", "name"], "header_hints": ["company", "customer", "partner", "supplier", "account", "website", "domain"], "modified_field": "updatedAt" },
+    { "source": "table rows or pages", "crail_type": "note", "match_on": ["external_id"], "header_hints": ["meeting", "notes", "decision", "date", "summary"], "relationships": [{ "rel_type": "about", "to": "project or company" }], "modified_field": "updatedAt" }
+  ],
+  "reconcile": { "counts": ["rows"] }
+}

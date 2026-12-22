@@ -1,0 +1,12 @@
+{
+  "system": "csv",
+  "objects": [
+    { "source": "rows", "crail_type": "company", "match_on": ["domain", "registration_number", "name"], "header_hints": ["company", "account", "customer", "supplier", "vendor", "domain", "website", "vat", "company number"] },
+    { "source": "rows", "crail_type": "person", "match_on": ["email"], "header_hints": ["name", "email", "contact", "employee", "phone", "job title"], "personal": ["full_name", "email", "phone"] },
+    { "source": "rows", "crail_type": "agreement", "match_on": ["title"], "header_hints": ["contract", "agreement", "renewal", "notice", "start date", "end date", "counterparty"] },
+    { "source": "rows", "crail_type": "invoice", "match_on": ["number"], "header_hints": ["invoice", "invoice number", "due date", "amount", "paid", "balance"] },
+    { "source": "rows", "crail_type": "project", "match_on": ["name"], "header_hints": ["project", "status", "budget", "owner", "deadline"] },
+    { "source": "rows", "crail_type": "product", "match_on": ["sku", "name"], "header_hints": ["product", "sku", "item", "price", "unit price"] }
+  ],
+  "reconcile": { "counts": ["rows"] }
+}

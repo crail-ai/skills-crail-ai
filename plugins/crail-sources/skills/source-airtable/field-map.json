@@ -1,0 +1,16 @@
+{
+  "system": "airtable",
+  "note": "One object per table; field names are the base's own. external_id is the record id (rec...).",
+  "objects": [
+    { "source": "table", "crail_type": "company", "match_on": ["domain", "registration_number", "name"], "header_hints": ["company", "account", "customer", "client", "supplier", "vendor", "domain", "website"] },
+    { "source": "table", "crail_type": "person", "match_on": ["email"], "personal": ["full_name", "email", "phone"], "header_hints": ["name", "email", "contact"] },
+    { "source": "table", "crail_type": "agreement", "match_on": ["title"], "header_hints": ["contract", "agreement", "renewal", "notice", "start date", "end date"] },
+    { "source": "table", "crail_type": "invoice", "match_on": ["number"], "header_hints": ["invoice", "due date", "amount", "paid"] },
+    { "source": "table", "crail_type": "project", "match_on": ["name"], "header_hints": ["project", "status", "budget", "deadline"] },
+    { "source": "table", "crail_type": "product", "match_on": ["sku", "name"], "header_hints": ["product", "sku", "price"] }
+  ],
+  "linked_records": "linked record fields become links, e.g. contract to customer as party_to",
+  "never_import": ["lookups, rollups and formulas that repeat other data", "attachments unless asked", "collaborator fields beyond the owner"],
+  "modified_field": "Last modified time field, if present",
+  "reconcile": { "counts": ["records per view"], "totals": "money fields against the view summary" }
+}

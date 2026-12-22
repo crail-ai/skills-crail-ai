@@ -1,0 +1,26 @@
+{
+  "system": "ai-usage-export",
+  "note": "Exports and columns vary by vendor and plan; map against what the export provides. Counts only.",
+  "objects": [
+    {
+      "source": "admin console seat and usage export, per vendor and plan",
+      "crail_type": "ai_subscription",
+      "pack": "ai-adoption",
+      "match_on": ["vendor", "plan", "team"],
+      "external_id": "<vendor>:<plan>:<team or all>",
+      "fields": {
+        "vendor": "console product name",
+        "plan": "plan or tier",
+        "seats": "count of purchased or assigned seats",
+        "active_users": "vendor's active-user count for the period",
+        "monthly_cost": "from billing or invoice",
+        "currency": "billing currency",
+        "team": "group or workspace, only if billed per team",
+        "renews_on": "renewal date"
+      },
+      "modified_field": "period end date"
+    }
+  ],
+  "never_import": ["names", "email addresses", "user ids", "prompts", "conversation titles", "per-person usage", "IP addresses"],
+  "reconcile": { "counts": ["subscriptions"], "totals": { "ai_subscription": ["seats", "monthly_cost"] } }
+}

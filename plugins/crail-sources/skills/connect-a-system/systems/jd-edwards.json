@@ -1,0 +1,171 @@
+{
+  "system": "jd-edwards",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "Address Book and Customer Master",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Alpha Name",
+        "tax_id": "Tax ID",
+        "country": "Country",
+        "payment_terms_days": "Payment Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Address Book and Supplier Master",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Alpha Name",
+        "tax_id": "Tax ID",
+        "country": "Country",
+        "payment_terms_days": "Payment Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Customer Ledger Inquiry",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Document Number + Type + Company",
+        "issue_date": "Invoice Date",
+        "due_date": "Due Date",
+        "currency": "Currency",
+        "total_amount": "Gross Amount (sum of pay items)",
+        "amount_paid": "Gross Amount - Open Amount"
+      },
+      "derived": {
+        "status": "Open Amount == 0 ? paid : Open Amount < Gross Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Address Number"
+        }
+      ],
+      "modified_field": "G/L Date"
+    },
+    {
+      "source": "Supplier Ledger Inquiry",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Supplier Invoice Number",
+        "issue_date": "Invoice Date",
+        "due_date": "Due Date",
+        "currency": "Currency",
+        "total_amount": "Gross Amount (sum of pay items)",
+        "amount_paid": "Gross Amount - Open Amount"
+      },
+      "derived": {
+        "status": "Pay Status held ? awaiting_approval : Open Amount == 0 ? paid : Open Amount < Gross Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Address Number"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "Purchase Order"
+        }
+      ],
+      "modified_field": "G/L Date"
+    },
+    {
+      "source": "receipts and payments inquiries",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Payment or Receipt Number",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "Payment or Receipt Date"
+      },
+      "derived": {
+        "direction": "receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "document paid"
+        }
+      ],
+      "modified_field": "G/L Date"
+    },
+    {
+      "source": "Purchase Orders (P4310) and order inquiries",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Order Number + Type + Company",
+        "status": "Last and Next Status",
+        "amount": "Order Amount",
+        "currency": "Currency",
+        "cost_centre": "Business Unit",
+        "expected_date": "Promised Delivery"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Supplier"
+        }
+      ],
+      "modified_field": "Order Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Address Book and Customer Master",
+      "Address Book and Supplier Master",
+      "Customer Ledger Inquiry",
+      "Purchase Orders (P4310) and order inquiries",
+      "Supplier Ledger Inquiry"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

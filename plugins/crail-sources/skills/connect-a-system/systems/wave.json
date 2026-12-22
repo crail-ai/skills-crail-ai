@@ -1,0 +1,39 @@
+{
+  "system": "wave",
+  "objects": [
+    {
+      "source": "customers and vendors",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": { "name": "name", "domain": "domain of email", "country": "address.country.code" },
+      "derived": { "roles": "customer object ? [customer] : [supplier]" },
+      "modified_field": "modifiedAt"
+    },
+    {
+      "source": "products",
+      "crail_type": "product",
+      "match_on": ["name"],
+      "fields": { "name": "name", "unit_price": "unitPrice", "active": "not isArchived" },
+      "modified_field": "modifiedAt"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "invoiceNumber", "status": "status (DRAFT/SAVED→draft, SENT/VIEWED/OVERDUE/UNPAID→issued, PARTIAL→part_paid, PAID→paid)", "issue_date": "invoiceDate", "due_date": "dueDate", "currency": "currency.code", "net_amount": "subtotal.value", "tax_amount": "taxTotal.value", "total_amount": "total.value", "amount_paid": "amountPaid.value" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "customer.id" }],
+      "modified_field": "modifiedAt"
+    },
+    {
+      "source": "invoice payments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "id", "amount": "amount", "currency": "invoice currency", "on": "paymentDate", "method": "paymentMethod (mapped)" },
+      "constants": { "direction": "received" },
+      "relationships": [{ "rel_type": "pays", "to": "invoice.id" }],
+      "modified_field": "paymentDate"
+    }
+  ],
+  "reconcile": { "counts": ["customers", "invoices", "products"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

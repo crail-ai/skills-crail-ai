@@ -1,0 +1,62 @@
+{
+  "system": "freshservice",
+  "objects": [
+    {
+      "source": "tickets (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "id + ' ' + subject",
+        "body": "status, priority, group, link; no description or conversation bodies",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "requester's department or related company"
+        }
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "contracts",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "status (mapped)",
+        "value": "cost",
+        "start_date": "start_date",
+        "end_date": "end_date",
+        "renewal": "auto_renew ? auto : manual",
+        "notice_period_days": "notify_before"
+      },
+      "constants": {
+        "kind": "supplier_contract"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "vendor (company)"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "open tickets",
+      "contracts"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

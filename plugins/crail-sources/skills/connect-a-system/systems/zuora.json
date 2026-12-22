@@ -1,0 +1,135 @@
+{
+  "system": "zuora",
+  "objects": [
+    {
+      "source": "Account",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "domain": "domain of BillToContact.WorkEmail",
+        "country": "SoldToContact.Country",
+        "address": "SoldToContact.Address1 + City + PostalCode",
+        "tax_id": "SoldToContact.TaxNumber (where captured)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "UpdatedDate"
+    },
+    {
+      "source": "Product and ProductRatePlan",
+      "crail_type": "product",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Product.Name + ' ' + ProductRatePlan.Name",
+        "sku": "Product.SKU",
+        "kind": "subscription",
+        "active": "EffectiveEndDate in the future"
+      },
+      "modified_field": "UpdatedDate"
+    },
+    {
+      "source": "Subscription (latest version only)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "Name",
+        "status": "Status (Active→active, Cancelled→terminated, Expired→expired, Draft/PendingActivation→draft)",
+        "start_date": "ContractEffectiveDate",
+        "end_date": "TermEndDate",
+        "currency": "account Currency"
+      },
+      "constants": {
+        "kind": "customer_contract",
+        "renewal": "auto"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "AccountId"
+        }
+      ],
+      "modified_field": "UpdatedDate"
+    },
+    {
+      "source": "Invoice (Posted)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "InvoiceNumber",
+        "status": "Status + Balance (Posted and Balance > 0→issued, Balance == 0→paid, Canceled→void, Draft→draft)",
+        "issue_date": "InvoiceDate",
+        "due_date": "DueDate",
+        "currency": "account Currency",
+        "net_amount": "AmountWithoutTax",
+        "tax_amount": "TaxAmount",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Balance"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "AccountId"
+        }
+      ],
+      "modified_field": "UpdatedDate"
+    },
+    {
+      "source": "Payment (Processed) and Refund",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "PaymentNumber",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "EffectiveDate",
+        "method": "Type or PaymentMethod type (CreditCard→card, ACH/BankTransfer→direct_debit or bank_transfer, Check→cheque, else other)"
+      },
+      "derived": {
+        "direction": "object == Refund ? paid : received"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "InvoicePayment.InvoiceId"
+        }
+      ],
+      "modified_field": "UpdatedDate"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "subscriptions",
+      "invoices"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

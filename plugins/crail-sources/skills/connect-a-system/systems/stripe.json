@@ -1,0 +1,140 @@
+{
+  "system": "stripe",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "domain": "domain of email",
+        "country": "address.country",
+        "address": "address.line1 + address.city + address.postal_code",
+        "tax_id": "tax_ids.data[0].value"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "products and prices",
+      "crail_type": "product",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "product.name",
+        "kind": "price.recurring ? subscription : service",
+        "unit_price": "price.unit_amount / 100",
+        "currency": "upper(price.currency)",
+        "active": "product.active"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "subscriptions",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "customer.name + ' subscription'",
+        "status": "status in (active, trialing, past_due) ? active : terminated",
+        "start_date": "start_date",
+        "end_date": "cancel_at or ended_at",
+        "currency": "upper(currency)"
+      },
+      "constants": {
+        "kind": "customer_contract",
+        "renewal": "auto"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "customer"
+        }
+      ],
+      "modified_field": "events since cursor"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "number",
+        "status": "status (draft→draft, open→issued, paid→paid, void→void, uncollectible→disputed)",
+        "issue_date": "created",
+        "due_date": "due_date",
+        "currency": "upper(currency)",
+        "net_amount": "subtotal / 100",
+        "tax_amount": "tax / 100",
+        "total_amount": "total / 100",
+        "amount_paid": "amount_paid / 100"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "customer"
+        },
+        {
+          "rel_type": "under",
+          "to": "subscription"
+        }
+      ],
+      "modified_field": "events since cursor"
+    },
+    {
+      "source": "charges and refunds",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "id",
+        "amount": "amount / 100",
+        "currency": "upper(currency)",
+        "on": "created",
+        "method": "payment_method_details.type (card→card, sepa_debit/bacs_debit→direct_debit, customer_balance→bank_transfer, else other)"
+      },
+      "derived": {
+        "direction": "object == refund ? paid : received"
+      },
+      "modified_field": "created",
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "invoice"
+        }
+      ]
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "subscriptions",
+      "invoices"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

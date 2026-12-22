@@ -1,0 +1,68 @@
+{
+  "name": "crail",
+  "owner": {
+    "name": "Crail",
+    "email": "support@crail.ai"
+  },
+  "metadata": {
+    "description": "Crail plugins: connect your assistant to your organisation, bring in the systems you already use, and run finance, legal, sales, operations, people and spend reviews on shared records."
+  },
+  "plugins": [
+    {
+      "name": "crail",
+      "source": "./plugins/crail",
+      "description": "Connect your assistant to your organisation on Crail: shared records, history you can verify, and what needs your attention today.",
+      "version": "0.4.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-sources",
+      "source": "./plugins/crail-sources",
+      "description": "Bring the systems you already use into Crail, alongside them, without switching anything off, including legacy systems your assistant works on screen.",
+      "version": "0.5.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-finance",
+      "source": "./plugins/crail-finance",
+      "description": "Finance on Crail: purchasing, budgets and plans, forecasts, headcount, investment cases, group entities and revenue recognition, with every figure traceable.",
+      "version": "0.3.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-legal",
+      "source": "./plugins/crail-legal",
+      "description": "Legal on Crail: contract intake, obligations, playbook review, renewals and notices, legal holds and audit requests answered from recorded evidence.",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-crm",
+      "source": "./plugins/crail-crm",
+      "description": "Customer relationships on Crail: deals and pipeline shared by sales, operations and finance, a clean hand-over when a deal is won, and support cases with service levels.",
+      "version": "0.2.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-savings",
+      "source": "./plugins/crail-savings",
+      "description": "Savings on Crail: review software and AI assistant spend against real usage, and record savings only once they are evidenced.",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-ops",
+      "source": "./plugins/crail-ops",
+      "description": "Operations on Crail: stock held and promised with reorders raised in time, and projects with owned milestones and cost and hours tracked against budget.",
+      "version": "0.1.0",
+      "category": "productivity"
+    },
+    {
+      "name": "crail-people",
+      "source": "./plugins/crail-people",
+      "description": "People on Crail: hires opened against the plan, candidates kept to the minimum, offers approved before they are made, and new starters onboarded.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}

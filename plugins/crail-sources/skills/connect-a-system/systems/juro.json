@@ -1,0 +1,42 @@
+{
+  "system": "juro",
+  "objects": [
+    {
+      "source": "contracts (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "status (signed → signed, in negotiation → negotiating, draft → draft)",
+        "value": "smart field: value",
+        "currency": "smart field: currency",
+        "start_date": "smart field: start date",
+        "end_date": "smart field: end date",
+        "notice_period_days": "smart field: notice period"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "updated time",
+      "constants": {
+        "kind": "contract type (mapped: customer_contract, supplier_contract, nda, statement_of_work, employment, other)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "contracts completed"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

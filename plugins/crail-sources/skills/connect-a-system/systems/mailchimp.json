@@ -1,0 +1,18 @@
+{
+  "system": "mailchimp",
+  "objects": [
+    {
+      "source": "audience members matching existing people",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "merge_fields.FNAME + ' ' + merge_fields.LNAME",
+        "email": "email_address"
+      },
+      "personal": ["full_name", "email"],
+      "consent": { "field": "status", "owned_by_source": true },
+      "modified_field": "last_changed"
+    }
+  ],
+  "reconcile": { "counts": ["members by status"] }
+}

@@ -1,0 +1,55 @@
+{
+  "system": "unleashed",
+  "objects": [
+    {
+      "source": "products",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "ProductDescription", "sku": "ProductCode", "unit_price": "DefaultSellPrice", "active": "!Obsolete" },
+      "constants": { "kind": "good" },
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "suppliers and customers",
+      "crail_type": "company",
+      "match_on": ["domain", "tax_id", "name"],
+      "fields": { "name": "SupplierName or CustomerName", "domain": "domain of Email", "tax_id": "GSTVATNumber" },
+      "derived": { "roles": "list == suppliers ? [supplier] : [customer]" },
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "purchase orders",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": {
+        "number": "OrderNumber",
+        "status": "OrderStatus (mapped with the person)",
+        "amount": "Total",
+        "currency": "Currency.CurrencyCode",
+        "expected_date": "DeliveryDate",
+        "description": "Comments"
+      },
+      "relationships": [{ "rel_type": "ordered_from", "to": "Supplier.Guid" }],
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "sales invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "InvoiceNumber",
+        "status": "InvoiceStatus",
+        "issue_date": "InvoiceDate",
+        "due_date": "DueDate",
+        "currency": "Currency.CurrencyCode",
+        "net_amount": "SubTotal",
+        "tax_amount": "TaxTotal",
+        "total_amount": "Total"
+      },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Customer.Guid" }],
+      "modified_field": "LastModifiedOn"
+    }
+  ],
+  "reconcile": { "counts": ["products", "purchase orders", "invoices"], "totals": { "purchase_order": ["amount"], "invoice": ["total_amount"] } }
+}

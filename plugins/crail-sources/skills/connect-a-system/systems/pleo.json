@@ -1,0 +1,38 @@
+{
+  "system": "pleo",
+  "objects": [
+    {
+      "source": "expenses",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "merchant + ' - ' + note",
+        "amount": "amount (company currency)",
+        "currency": "currency",
+        "category": "category (mapped)",
+        "incurred_on": "date",
+        "status": "review status (mapped)",
+        "cost_centre": "tag"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "updated time, or date with a look-back"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "expenses"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ]
+    }
+  }
+}

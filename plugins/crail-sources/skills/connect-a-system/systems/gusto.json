@@ -1,0 +1,48 @@
+{
+  "system": "gusto",
+  "objects": [
+    {
+      "source": "employees and contractors",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "work email (fall back to the email Gusto holds only with agreement)",
+        "job_title": "job title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "derived": {
+        "relationship": "employee or contractor, by which list the record came from"
+      },
+      "only_if_needed": {
+        "employment_status": "terminated (true/false)",
+        "start_date": "hire date",
+        "end_date": "termination date"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "employees",
+      "contractors"
+    ]
+  }
+}

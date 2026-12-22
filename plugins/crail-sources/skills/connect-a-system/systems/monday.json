@@ -1,0 +1,48 @@
+{
+  "system": "monday",
+  "objects": [
+    {
+      "source": "boards",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "board name",
+        "status": "board state (active→active, archived→done)",
+        "start_date": "timeline column start (if any)",
+        "end_date": "timeline column end (if any)"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "items (open, or in the groups the person chooses)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "item name",
+        "body": "status column, owner (people column), due date, link",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "board (project)"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "boards",
+      "items"
+    ]
+  }
+}

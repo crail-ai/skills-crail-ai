@@ -1,0 +1,37 @@
+{
+  "system": "google-drive",
+  "objects": [
+    {
+      "source": "contract files in the folder",
+      "crail_type": "agreement",
+      "match_on": ["title"],
+      "external_id": "file id",
+      "read_from_document": {
+        "title": "document title, or the file name without extension",
+        "kind": "customer_contract | supplier_contract | order | statement_of_work | nda | lease | other",
+        "status": "signed only if plainly executed, otherwise draft or negotiating",
+        "value": "total contract value, if stated",
+        "currency": "ISO 4217",
+        "start_date": "effective date",
+        "end_date": "expiry date",
+        "renewal": "none | auto | manual",
+        "notice_period_days": "notice period, in days",
+        "payment_terms_days": "payment terms, in days"
+      },
+      "provenance": "model_judgement",
+      "relationships": [{ "rel_type": "party_to", "from": "the counterparty company" }],
+      "document": { "kind": "contract", "idempotency_key": "drive:<file id>:<modifiedTime>" },
+      "modified_field": "modifiedTime"
+    },
+    {
+      "source": "parties named in the contracts",
+      "crail_type": "company",
+      "match_on": ["domain", "registration_number", "name"],
+      "external_id": "party:<normalised name>",
+      "fields": { "name": "party name", "registration_number": "company number, if stated", "address": "registered address, if stated" }
+    }
+  ],
+  "never_import": ["signatories' personal details beyond name and title", "personnel files unless the people role asks"],
+  "hand_over": ["crail-legal/extract-obligations", "crail-legal/renewals-and-notices"],
+  "reconcile": { "counts": ["contract files"], "totals": { "agreement": ["value"] } }
+}

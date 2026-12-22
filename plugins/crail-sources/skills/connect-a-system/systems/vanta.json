@@ -1,0 +1,55 @@
+{
+  "system": "vanta",
+  "objects": [
+    {
+      "source": "vendors",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "website": "website or url",
+        "domain": "domain of website"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "only_if_needed": {
+        "risk_level": "kept as a note or custom field, not a core attribute",
+        "status": "vendor status"
+      },
+      "modified_field": "updated date, where offered"
+    },
+    {
+      "source": "vendors that are software (and, where shown, discovered integrations)",
+      "crail_type": "software_subscription",
+      "match_on": [
+        "vendor",
+        "product"
+      ],
+      "fields": {
+        "vendor": "name",
+        "product": "name or product category",
+        "category": "category",
+        "status": "status"
+      },
+      "relationships": [
+        {
+          "rel_type": "subscribed_from",
+          "to": "the vendor's company record"
+        }
+      ],
+      "note": "Cost, seats and renewal dates usually live elsewhere (contracts, spend tools).",
+      "modified_field": "updated date, where offered"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "vendors"
+    ]
+  }
+}

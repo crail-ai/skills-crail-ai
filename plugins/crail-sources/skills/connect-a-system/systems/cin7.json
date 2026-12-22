@@ -1,0 +1,55 @@
+{
+  "system": "cin7",
+  "objects": [
+    {
+      "source": "products",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "Name", "sku": "SKU", "unit_price": "PriceTier1", "active": "Status == Active" },
+      "constants": { "kind": "good" },
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "suppliers and customers",
+      "crail_type": "company",
+      "match_on": ["domain", "tax_id", "name"],
+      "fields": { "name": "Name", "domain": "domain of Email", "tax_id": "TaxNumber" },
+      "derived": { "roles": "list == suppliers ? [supplier] : [customer]", "payment_terms_days": "PaymentTerm (days)" },
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "purchases",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": {
+        "number": "OrderNumber",
+        "status": "Status (mapped with the person)",
+        "amount": "Total",
+        "currency": "Currency",
+        "expected_date": "RequiredBy",
+        "description": "Location + notes"
+      },
+      "relationships": [{ "rel_type": "ordered_from", "to": "SupplierID" }],
+      "modified_field": "LastModifiedOn"
+    },
+    {
+      "source": "sale invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "InvoiceNumber",
+        "status": "paid in full → paid, part paid → part_paid, else issued",
+        "issue_date": "InvoiceDate",
+        "due_date": "InvoiceDueDate",
+        "currency": "Currency",
+        "tax_amount": "Tax",
+        "total_amount": "Total",
+        "amount_paid": "Paid"
+      },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CustomerID" }],
+      "modified_field": "LastModifiedOn"
+    }
+  ],
+  "reconcile": { "counts": ["products", "purchases", "sales"], "totals": { "purchase_order": ["amount"], "invoice": ["total_amount", "amount_paid"] } }
+}

@@ -1,0 +1,121 @@
+{
+  "system": "intranet-web-app",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "customer, client or supplier list page",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT or company number",
+        "domain": "domain of Website or Email",
+        "country": "Country"
+      },
+      "derived": {
+        "roles": "customer or supplier, as the list is"
+      },
+      "modified_field": "Last updated, if shown"
+    },
+    {
+      "source": "contacts page",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "Name",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "Company"
+        }
+      ],
+      "modified_field": "Last updated, if shown"
+    },
+    {
+      "source": "invoices or billing page",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "currency": "Currency",
+        "total_amount": "Amount",
+        "amount_paid": "Paid"
+      },
+      "derived": {
+        "direction": "as the page is (sales or purchases)",
+        "status": "Paid >= Amount ? paid : Paid > 0 ? part_paid : issued"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Company"
+        }
+      ],
+      "modified_field": "Last updated, if shown"
+    },
+    {
+      "source": "jobs, projects or orders page",
+      "crail_type": "project",
+      "match_on": [
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "status": "Status"
+      },
+      "modified_field": "Last updated, if shown"
+    },
+    {
+      "source": "requests or activity log",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "'#' + id + ' ' + subject",
+        "body": "status and owner",
+        "occurred_on": "Date"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "company"
+        }
+      ],
+      "modified_field": "Last updated, if shown"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "contacts page",
+      "customer, client or supplier list page",
+      "invoices or billing page",
+      "jobs, projects or orders page"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

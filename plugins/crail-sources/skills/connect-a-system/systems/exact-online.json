@@ -1,0 +1,51 @@
+{
+  "system": "exact-online",
+  "objects": [
+    {
+      "source": "crm/Accounts",
+      "crail_type": "company",
+      "match_on": ["tax_id", "registration_number", "domain", "name"],
+      "fields": { "name": "Name", "tax_id": "VATNumber", "registration_number": "ChamberOfCommerce", "website": "Website", "domain": "domain of Website or Email", "country": "Country" },
+      "derived": { "roles": "IsSales ? customer; IsSupplier ? supplier; Status == P ? prospect" },
+      "modified_field": "Modified"
+    },
+    {
+      "source": "logistics/Items",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "Description", "sku": "Code", "unit_price": "standard sales price", "active": "not end date passed" },
+      "derived": { "kind": "IsStockItem ? good : service" },
+      "modified_field": "Modified"
+    },
+    {
+      "source": "salesinvoice/SalesInvoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "InvoiceNumber", "issue_date": "InvoiceDate", "due_date": "DueDate", "currency": "Currency", "net_amount": "AmountFCExclVat", "tax_amount": "VATAmountFC", "total_amount": "AmountFC", "amount_paid": "from cashflow/Receivables" },
+      "derived": { "status": "Status (10→draft, 20→issued, 50→issued) then IsFullyPaid ? paid : part_paid when partly settled" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "InvoiceTo" }],
+      "modified_field": "Modified"
+    },
+    {
+      "source": "purchaseentry/PurchaseEntries",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "YourRef", "issue_date": "InvoiceDate", "due_date": "DueDate", "currency": "Currency", "tax_amount": "VATAmountFC", "total_amount": "AmountFC", "amount_paid": "from cashflow/Payments" },
+      "derived": { "status": "IsFullyPaid ? paid : issued" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Supplier" }],
+      "modified_field": "Modified"
+    },
+    {
+      "source": "settlements from cashflow/Receivables and cashflow/Payments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "ID", "amount": "abs(AmountDC)", "currency": "default currency", "on": "TransactionDate" },
+      "derived": { "direction": "Receivables ? received : paid", "method": "bank_transfer unless shown otherwise" },
+      "relationships": [{ "rel_type": "pays", "to": "InvoiceNumber" }],
+      "modified_field": "Modified"
+    }
+  ],
+  "reconcile": { "counts": ["customers", "suppliers", "open receivables", "open payables"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

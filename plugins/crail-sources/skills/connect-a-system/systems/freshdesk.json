@@ -1,0 +1,114 @@
+{
+  "system": "freshdesk",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "domain": "domains[0]"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "contacts",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "email",
+        "phone": "phone",
+        "job_title": "job_title"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updated_at",
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "company_id"
+        }
+      ]
+    },
+    {
+      "source": "tickets (open and pending, or chosen)",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "id",
+        "subject": "subject",
+        "opened_at": "created_at",
+        "category": "type"
+      },
+      "derived": {
+        "status": "2 open -> open, 3 pending -> waiting, 4 resolved -> resolved, 5 closed -> closed; custom statuses agreed with the person",
+        "priority": "1 low -> low, 2 medium -> normal, 3 high -> high, 4 urgent -> urgent",
+        "channel": "source code translated (typically 1 email, 2 portal, 3 phone, 7 chat, 9 feedback widget, 10 outbound email; confirm)",
+        "first_response_at": "stats.first_responded_at, where the connector returns ticket stats",
+        "resolved_at": "stats.resolved_at, where returned"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "company_id"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "requester_id (if the contact was brought in)"
+        }
+      ],
+      "never_import": [
+        "description and conversations",
+        "attachments"
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "tickets (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "'#' + id + ' ' + subject",
+        "body": "status, priority, group, link; no description or conversation bodies",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "company, else requester (person)"
+        }
+      ],
+      "modified_field": "updated_at",
+      "fallback": "only when the support pack (case type) is not installed and the person does not want it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "companies",
+      "contacts",
+      "open tickets (cases)"
+    ]
+  }
+}

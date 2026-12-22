@@ -1,0 +1,21 @@
+{
+  "name": "crail",
+  "version": "0.4.0",
+  "description": "Connect your assistant to your organisation on Crail: shared records, history you can verify, and what needs your attention today.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "organisation",
+    "records",
+    "finance",
+    "operations",
+    "delegation",
+    "directory-sync"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

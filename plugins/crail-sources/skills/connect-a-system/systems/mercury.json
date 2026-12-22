@@ -1,0 +1,56 @@
+{
+  "system": "mercury",
+  "objects": [
+    {
+      "source": "accounts",
+      "crail_type": "bank_account",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name or nickname + ' ••' + last 4 of accountNumber",
+        "currency": "USD",
+        "balance": "currentBalance",
+        "balance_as_of": "read time"
+      },
+      "constants": {
+        "institution": "Mercury (partner bank as shown on the statement)"
+      },
+      "modified_field": "read time"
+    },
+    {
+      "source": "transactions (sent and settled)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "id",
+        "amount": "amount",
+        "currency": "USD",
+        "on": "postedAt or createdAt",
+        "method": "kind (debitCardTransaction/creditCardTransaction→card, externalTransfer/internalTransfer/wire→bank_transfer, checkDeposit/outgoingPayment by cheque→cheque, else other)"
+      },
+      "derived": {
+        "direction": "amount >= 0 ? received : paid",
+        "amount": "abs(amount)"
+      },
+      "modified_field": "postedAt / createdAt"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "transactions per period"
+    ],
+    "totals": {
+      "bank_account": [
+        "balance"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

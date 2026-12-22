@@ -1,0 +1,82 @@
+{
+  "system": "gocardless",
+  "objects": [
+    {
+      "source": "customers",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "company_name or given_name + ' ' + family_name",
+        "domain": "domain of email",
+        "country": "country_code",
+        "address": "address_line1 + city + postal_code"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "created_at"
+    },
+    {
+      "source": "mandates and subscriptions",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "customer name + ' direct debit' (subscription name where present)",
+        "status": "status (active/submitted/pending_submission→active, cancelled/failed/expired→terminated)",
+        "start_date": "subscription.start_date or mandate created_at",
+        "end_date": "subscription.end_date",
+        "value": "subscription.amount / 100",
+        "currency": "subscription.currency"
+      },
+      "constants": {
+        "kind": "customer_contract",
+        "renewal": "auto"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "customer"
+        }
+      ],
+      "modified_field": "created_at; re-read active ones each run"
+    },
+    {
+      "source": "payments (and refunds)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "reference or id",
+        "amount": "amount / 100",
+        "currency": "currency",
+        "on": "charge_date",
+        "method": "direct_debit"
+      },
+      "derived": {
+        "direction": "object == refund ? paid : received"
+      },
+      "modified_field": "created_at; re-read pending ones each run"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "customers",
+      "mandates",
+      "payments"
+    ],
+    "totals": {
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

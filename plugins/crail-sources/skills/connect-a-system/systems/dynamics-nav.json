@@ -1,0 +1,190 @@
+{
+  "system": "dynamics-nav",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "Customer List",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT Registration No.",
+        "domain": "domain of E-Mail",
+        "country": "Country/Region Code",
+        "payment_terms_days": "Payment Terms Code (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "Last Date Modified"
+    },
+    {
+      "source": "Vendor List",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT Registration No.",
+        "domain": "domain of E-Mail",
+        "country": "Country/Region Code",
+        "payment_terms_days": "Payment Terms Code (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "Last Date Modified"
+    },
+    {
+      "source": "Item List",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Description",
+        "sku": "No.",
+        "unit_price": "Unit Price",
+        "active": "not Blocked"
+      },
+      "modified_field": "Last Date Modified"
+    },
+    {
+      "source": "Purchase Orders",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "No.",
+        "status": "Status",
+        "amount": "Amount Including VAT",
+        "currency": "Currency Code",
+        "expected_date": "Expected Receipt Date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Buy-from Vendor No."
+        }
+      ],
+      "modified_field": "Order Date"
+    },
+    {
+      "source": "Customer Ledger Entries (document type Invoice) and Posted Sales Invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Document No.",
+        "issue_date": "Posting Date",
+        "due_date": "Due Date",
+        "currency": "Currency Code",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Remaining Amount"
+      },
+      "derived": {
+        "status": "Remaining Amount == 0 ? paid : Remaining Amount < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Customer No."
+        }
+      ],
+      "modified_field": "Posting Date"
+    },
+    {
+      "source": "Vendor Ledger Entries (document type Invoice) and Posted Purchase Invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "External Document No.",
+        "issue_date": "Posting Date",
+        "due_date": "Due Date",
+        "currency": "Currency Code",
+        "total_amount": "Amount (sign reversed)",
+        "amount_paid": "Amount - Remaining Amount (sign reversed)"
+      },
+      "derived": {
+        "status": "Remaining Amount == 0 ? paid : on hold ? awaiting_approval : Remaining Amount < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Vendor No."
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "Order No."
+        }
+      ],
+      "modified_field": "Posting Date"
+    },
+    {
+      "source": "Customer and Vendor Ledger Entries (document type Payment)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Document No.",
+        "amount": "Amount (absolute)",
+        "currency": "Currency Code",
+        "on": "Posting Date"
+      },
+      "derived": {
+        "direction": "customer ledger ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "applied entry"
+        }
+      ],
+      "modified_field": "Posting Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Customer Ledger Entries (document type Invoice) and Posted Sales Invoices",
+      "Customer List",
+      "Item List",
+      "Purchase Orders",
+      "Vendor Ledger Entries (document type Invoice) and Posted Purchase Invoices",
+      "Vendor List"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

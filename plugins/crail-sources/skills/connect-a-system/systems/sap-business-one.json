@@ -1,0 +1,72 @@
+{
+  "system": "sap-business-one",
+  "objects": [
+    {
+      "source": "BusinessPartners (CardType C and S)",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "CardName", "tax_id": "VatIdUnCmp or FederalTaxID", "website": "Website", "domain": "domain of Website or EmailAddress", "country": "Country" },
+      "derived": { "roles": "CardType C ? [customer] : S ? [supplier] : L ? [prospect]" },
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "Items",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "ItemName", "sku": "ItemCode", "active": "Valid == tYES and Frozen == tNO" },
+      "derived": { "kind": "ItemType == itLabor ? service : good" },
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "Orders (ORDR)",
+      "crail_type": "sales_order",
+      "pack": "order-to-cash",
+      "match_on": ["number"],
+      "fields": { "number": "DocNum", "order_date": "DocDate", "requested_delivery": "DocDueDate", "customer_po": "NumAtCard", "currency": "DocCurrency" },
+      "derived": { "amount": "DocTotal - VatSum (foreign-currency totals for orders not in local currency)", "status": "bost_Open -> confirmed (in_fulfilment if partly delivered), bost_Close -> invoiced if an A/R invoice is based on it, else fulfilled; Cancelled -> cancelled" },
+      "relationships": [{ "rel_type": "order_for", "to": "CardCode" }],
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "PurchaseOrders",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "DocNum", "status": "DocumentStatus (bost_Open→open, bost_Close→closed)", "amount": "DocTotal", "currency": "DocCurrency", "expected_date": "DocDueDate", "description": "Comments" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "CardCode" }],
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "Invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "DocNum", "issue_date": "DocDate", "due_date": "DocDueDate", "currency": "DocCurrency", "tax_amount": "VatSum", "total_amount": "DocTotal", "amount_paid": "PaidToDate" },
+      "derived": { "status": "Cancelled ? void : PaidToDate >= DocTotal ? paid : PaidToDate > 0 ? part_paid : issued" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CardCode" }],
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "PurchaseInvoices",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "NumAtCard or DocNum", "issue_date": "DocDate", "due_date": "DocDueDate", "currency": "DocCurrency", "tax_amount": "VatSum", "total_amount": "DocTotal", "amount_paid": "PaidToDate" },
+      "derived": { "status": "Cancelled ? void : PaidToDate >= DocTotal ? paid : PaidToDate > 0 ? part_paid : issued" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "CardCode" }, { "rel_type": "invoiced_against", "to": "base purchase order" }],
+      "modified_field": "UpdateDate"
+    },
+    {
+      "source": "IncomingPayments and VendorPayments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "DocNum", "amount": "CashSum + TransferSum + CheckSum + credit card total", "currency": "DocCurrency", "on": "DocDate" },
+      "derived": { "direction": "IncomingPayments ? received : paid", "method": "largest of TransferSum→bank_transfer, CheckSum→cheque, credit card→card, else other" },
+      "relationships": [{ "rel_type": "pays", "to": "PaymentInvoices[].DocEntry" }],
+      "modified_field": "UpdateDate"
+    }
+  ],
+  "reconcile": {
+    "counts": ["customers", "vendors", "open Invoices", "open PurchaseInvoices", "open PurchaseOrders", "open Orders"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "purchase_order": ["amount"], "sales_order": ["amount"] }
+  }
+}

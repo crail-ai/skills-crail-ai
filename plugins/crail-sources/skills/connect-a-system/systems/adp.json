@@ -1,0 +1,48 @@
+{
+  "system": "adp",
+  "objects": [
+    {
+      "source": "workers",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "person.legalName.formattedName (or preferred name)",
+        "email": "businessCommunication.emails[0]",
+        "job_title": "workAssignments[primary].jobTitle"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "workerStatus.statusCode",
+        "start_date": "workerDates.originalHireDate",
+        "end_date": "workerDates.terminationDate",
+        "department": "workAssignments[primary].homeOrganizationalUnits (Department)"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "workers"
+    ]
+  }
+}

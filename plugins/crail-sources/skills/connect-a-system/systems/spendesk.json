@@ -1,0 +1,90 @@
+{
+  "system": "spendesk",
+  "objects": [
+    {
+      "source": "suppliers",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "tax_id": "vat number",
+        "country": "country"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "updated date"
+    },
+    {
+      "source": "invoice requests",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice number",
+        "status": "status (to approve→awaiting_approval, approved→approved, paid→paid)",
+        "issue_date": "invoice date",
+        "due_date": "due date",
+        "currency": "currency",
+        "total_amount": "amount",
+        "amount_paid": "paid amount"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "supplier id"
+        }
+      ],
+      "modified_field": "updated date"
+    },
+    {
+      "source": "payments and expense claims",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "description",
+        "amount": "amount",
+        "currency": "currency",
+        "category": "expense category (mapped)",
+        "incurred_on": "date",
+        "status": "status (mapped)",
+        "cost_centre": "cost centre"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "updated or settlement date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "payments",
+      "suppliers",
+      "invoice requests"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ],
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    }
+  }
+}

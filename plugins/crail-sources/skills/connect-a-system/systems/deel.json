@@ -1,0 +1,76 @@
+{
+  "system": "deel",
+  "objects": [
+    {
+      "source": "people",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "full name",
+        "email": "work email",
+        "job_title": "job title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "derived": {
+        "relationship": "contract type == contractor ? contractor : employee"
+      },
+      "only_if_needed": {
+        "employment_status": "hiring status",
+        "start_date": "start date",
+        "end_date": "end date",
+        "department": "department"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "updated at, where offered"
+    },
+    {
+      "source": "contracts",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "contract title or worker name + ' contract'",
+        "kind": "type == contractor ? statement_of_work : employment",
+        "status": "status (in progress→active, completed/cancelled→terminated, pending signature→negotiating)",
+        "start_date": "start date",
+        "end_date": "termination or end date",
+        "notice_period_days": "notice period, when present"
+      },
+      "never": [
+        "rate, salary and compensation (leave out unless the task needs it and the person agrees)",
+        "bank and payment details",
+        "tax and identity documents"
+      ],
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "the worker (person)"
+        }
+      ],
+      "modified_field": "updated at, where offered"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "people",
+      "contracts"
+    ]
+  }
+}

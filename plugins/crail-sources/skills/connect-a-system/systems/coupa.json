@@ -1,0 +1,143 @@
+{
+  "system": "coupa",
+  "objects": [
+    {
+      "source": "suppliers",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "supplier number",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "tax_id": "tax-id",
+        "website": "website",
+        "domain": "domain of website",
+        "country": "primary-address.country"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "updated-at"
+    },
+    {
+      "source": "contracts",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "status (mapped)",
+        "value": "maximum-value",
+        "currency": "currency",
+        "start_date": "starts-at",
+        "end_date": "expires-at",
+        "renewal": "auto-renew ? auto : manual"
+      },
+      "constants": {
+        "kind": "supplier_contract"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "supplier"
+        }
+      ],
+      "modified_field": "updated-at"
+    },
+    {
+      "source": "purchase orders",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "po-number",
+        "status": "status (mapped)",
+        "amount": "total",
+        "currency": "currency",
+        "cost_centre": "order line account segment",
+        "expected_date": "need-by-date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "supplier id"
+        }
+      ],
+      "modified_field": "updated-at"
+    },
+    {
+      "source": "receipts",
+      "crail_type": "goods_receipt",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "number": "id",
+        "received_on": "transaction-date",
+        "amount": "total",
+        "currency": "currency"
+      },
+      "relationships": [
+        {
+          "rel_type": "received_against",
+          "to": "order line's purchase order"
+        }
+      ],
+      "modified_field": "updated-at"
+    },
+    {
+      "source": "invoices",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice-number",
+        "status": "status (mapped)",
+        "issue_date": "invoice-date",
+        "currency": "currency",
+        "total_amount": "gross-total",
+        "amount_paid": "amount paid"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "supplier"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "purchase order referenced on lines"
+        }
+      ],
+      "modified_field": "updated-at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "suppliers",
+      "purchase orders",
+      "receipts",
+      "invoices",
+      "contracts"
+    ],
+    "totals": {
+      "purchase_order": [
+        "amount"
+      ],
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    }
+  }
+}

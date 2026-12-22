@@ -1,0 +1,67 @@
+{
+  "system": "netsuite",
+  "note": "Standard field ids; confirm against a sample, accounts are customised.",
+  "objects": [
+    {
+      "source": "customer",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "external_id": "customer:<id>",
+      "fields": { "name": "companyname", "website": "url", "tax_id": "vatregnumber", "country": "billcountry" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "vendor",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "external_id": "vendor:<id>",
+      "fields": { "name": "companyname", "website": "url", "tax_id": "vatregnumber" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "SalesOrd",
+      "crail_type": "sales_order",
+      "pack": "order-to-cash",
+      "match_on": ["number"],
+      "external_id": "salesorder:<id>",
+      "fields": { "number": "tranid", "customer_po": "otherrefnum", "order_date": "trandate", "requested_delivery": "shipdate", "currency": "currency" },
+      "derived": { "amount": "foreigntotal - taxtotal, else the sum of item lines (foreignamount)", "status": "see queries.md, Sales order status" },
+      "relationships": [{ "rel_type": "order_for", "to": "customer:<entity>" }],
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "CustInvc and VendBill",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "tranid", "issue_date": "trandate", "due_date": "duedate", "currency": "currency", "total_amount": "foreigntotal" },
+      "derived": { "direction": "type == CustInvc ? receivable : payable", "amount_paid": "foreigntotal - foreignamountremaining", "status": "see queries.md" },
+      "relationships": [{ "rel_type": "billed_to", "to": "entity" }, { "rel_type": "bills_order", "to": "salesorder:<createdfrom> for invoices created from a sales order" }],
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "CustPymt and VendPymt",
+      "crail_type": "payment",
+      "pack": "order-to-cash",
+      "match_on": ["reference"],
+      "fields": { "reference": "tranid", "amount": "foreigntotal", "on": "trandate", "currency": "currency" },
+      "derived": { "direction": "type == CustPymt ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "applied transactions" }],
+      "modified_field": "lastmodifieddate"
+    },
+    {
+      "source": "account (Bank)",
+      "crail_type": "bank_account",
+      "pack": "cash-forecast",
+      "match_on": ["name", "currency"],
+      "fields": { "name": "acctname", "currency": "currency", "balance": "balance" },
+      "derived": { "balance_as_of": "date read" }
+    }
+  ],
+  "never_import": ["employee records", "individual customers' personal details", "full bank account numbers", "custom fields not agreed with the person"],
+  "reconcile": {
+    "counts": ["customers", "vendors", "sales orders", "invoices", "bills", "payments", "bank accounts"],
+    "totals": { "invoice": ["total_amount", "amount_paid"], "payment": ["amount"], "bank_account": ["balance"], "sales_order": ["amount"] }
+  }
+}

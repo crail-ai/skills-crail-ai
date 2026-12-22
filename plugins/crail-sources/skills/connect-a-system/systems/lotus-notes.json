@@ -1,0 +1,95 @@
+{
+  "system": "lotus-notes",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "company view",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Company name",
+        "tax_id": "VAT or company number",
+        "domain": "domain of Website",
+        "country": "Country"
+      },
+      "modified_field": "Last modified"
+    },
+    {
+      "source": "contacts view",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "Name",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "Company"
+        }
+      ],
+      "modified_field": "Last modified"
+    },
+    {
+      "source": "contracts view",
+      "crail_type": "agreement",
+      "match_on": [
+        "title"
+      ],
+      "fields": {
+        "title": "Title",
+        "start_date": "Start date",
+        "end_date": "End date",
+        "renewal": "Renewal date",
+        "notice_period_days": "Notice period (days)",
+        "value": "Value"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "Counterparty company"
+        }
+      ],
+      "modified_field": "Last modified"
+    },
+    {
+      "source": "request, issue or activity view",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "Subject",
+        "body": "Status, owner and date; no rich-text body unless asked",
+        "occurred_on": "Date"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "company"
+        }
+      ],
+      "modified_field": "Last modified"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "company view",
+      "contacts view",
+      "contracts view"
+    ],
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

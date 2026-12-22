@@ -1,0 +1,105 @@
+{
+  "system": "notion",
+  "objects": [
+    {
+      "source": "database rows that are projects",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "title property",
+        "status": "Status property (mapped)",
+        "start_date": "date property start",
+        "end_date": "date property end"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "last_edited_time",
+      "header_hints": [
+        "project",
+        "status",
+        "owner",
+        "timeline",
+        "due"
+      ]
+    },
+    {
+      "source": "pages and other database rows",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "title",
+        "body": "short summary and the page url",
+        "occurred_on": "created_time"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "the project or company the page relates to"
+        }
+      ],
+      "modified_field": "last_edited_time",
+      "header_hints": [
+        "meeting",
+        "notes",
+        "date",
+        "attendees"
+      ]
+    },
+    {
+      "source": "database rows that are companies",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "title property",
+        "website": "URL property",
+        "domain": "domain of URL property"
+      },
+      "modified_field": "last_edited_time",
+      "header_hints": [
+        "company",
+        "account",
+        "customer",
+        "supplier",
+        "website"
+      ]
+    },
+    {
+      "source": "database rows that are contracts",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "title property",
+        "status": "Status property (mapped)",
+        "start_date": "start date property",
+        "end_date": "end or renewal date property",
+        "notice_period_days": "notice property"
+      },
+      "header_hints": [
+        "contract",
+        "agreement",
+        "renewal",
+        "notice",
+        "start date",
+        "end date"
+      ],
+      "modified_field": "last_edited_time"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "rows per database"
+    ]
+  }
+}

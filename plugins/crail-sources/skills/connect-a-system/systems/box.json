@@ -1,0 +1,29 @@
+{
+  "system": "box",
+  "objects": [
+    {
+      "source": "files in agreed contract folders",
+      "crail_type": "agreement",
+      "match_on": ["external_id", "title"],
+      "fields": {
+        "title": "name without extension (or the contract title read from the document)",
+        "start_date": "extracted",
+        "end_date": "extracted",
+        "value": "extracted",
+        "notice_period_days": "extracted"
+      },
+      "constants": { "status": "signed" },
+      "relationships": [{ "rel_type": "party_to", "from": "counterparty company" }],
+      "modified_field": "modified_at"
+    },
+    {
+      "source": "meeting notes and minutes",
+      "crail_type": "note",
+      "match_on": ["external_id"],
+      "fields": { "title": "name", "body": "document text or summary", "occurred_on": "date in name or modified_at" },
+      "relationships": [{ "rel_type": "about", "to": "company, project or agreement" }],
+      "modified_field": "modified_at"
+    }
+  ],
+  "reconcile": { "counts": ["files"] }
+}

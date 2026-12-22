@@ -1,0 +1,33 @@
+{
+  "system": "drata",
+  "objects": [
+    {
+      "source": "vendors",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "website": "url",
+        "domain": "domain of url"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "only_if_needed": {
+        "risk_level": "kept as a note or custom field, not a core attribute",
+        "renewal_date": "renewal date, if recorded (better taken from the contract)"
+      },
+      "modified_field": "updated date, where offered"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "vendors"
+    ]
+  }
+}

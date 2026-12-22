@@ -1,0 +1,41 @@
+{
+  "system": "microsoft-entra-id",
+  "objects": [
+    {
+      "source": "users",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "displayName",
+        "email": "mail (fall back to userPrincipalName)",
+        "job_title": "jobTitle"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "account_status": "accountEnabled"
+      },
+      "never": [
+        "mobilePhone and businessPhones (unless needed)",
+        "streetAddress and other address fields",
+        "employeeId (unless used for matching with HR)",
+        "extension attributes holding HR data",
+        "sign-in activity beyond what an access or seat review needs"
+      ],
+      "modified_field": "delta query token"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "enabled member users",
+      "disabled users"
+    ]
+  }
+}

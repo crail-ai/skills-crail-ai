@@ -1,0 +1,64 @@
+{
+  "system": "insightly",
+  "objects": [
+    {
+      "source": "Organisations",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "ORGANISATION_NAME",
+        "website": "WEBSITE",
+        "domain": "domain of WEBSITE",
+        "country": "ADDRESS_BILLING_COUNTRY",
+        "address": "ADDRESS_BILLING_STREET + ADDRESS_BILLING_CITY + ADDRESS_BILLING_POSTCODE"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "OWNER_USER_ID (matched by email)" }],
+      "modified_field": "DATE_UPDATED_UTC"
+    },
+    {
+      "source": "Contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "FIRST_NAME + ' ' + LAST_NAME",
+        "email": "EMAIL_ADDRESS",
+        "phone": "PHONE",
+        "job_title": "TITLE"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "ORGANISATION_ID" }],
+      "modified_field": "DATE_UPDATED_UTC"
+    },
+    {
+      "source": "Opportunities",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "OPPORTUNITY_NAME",
+        "stage": "OPPORTUNITY_STATE WON→won, LOST/ABANDONED→lost, else STAGE_ID name mapped",
+        "amount": "BID_AMOUNT (× BID_DURATION when not fixed)",
+        "currency": "BID_CURRENCY",
+        "probability": "PROBABILITY",
+        "expected_close": "FORECAST_CLOSE_DATE"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "linked organisation" }],
+      "modified_field": "DATE_UPDATED_UTC"
+    },
+    {
+      "source": "Projects",
+      "crail_type": "project",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "PROJECT_NAME",
+        "status": "STATUS (NOT STARTED→planned, IN PROGRESS→active, DEFERRED→on_hold, COMPLETED→done, CANCELLED→cancelled)",
+        "start_date": "STARTED_DATE",
+        "end_date": "COMPLETED_DATE"
+      },
+      "constants": { "kind": "customer_delivery" },
+      "relationships": [{ "rel_type": "for_customer", "to": "linked organisation" }],
+      "modified_field": "DATE_UPDATED_UTC"
+    }
+  ],
+  "reconcile": { "counts": ["Organisations", "Contacts", "Opportunities", "Projects"], "totals": { "deal": ["amount"] } }
+}

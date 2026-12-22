@@ -1,0 +1,63 @@
+{
+  "system": "workday",
+  "objects": [
+    {
+      "source": "Workers (custom report)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "Legal or preferred name",
+        "email": "Primary Work Email",
+        "job_title": "Business Title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "employment_status": "Active / Terminated",
+        "start_date": "Hire Date",
+        "end_date": "Termination Date",
+        "department": "Supervisory Organization"
+      },
+      "never": [
+        "salary and pay",
+        "bank details",
+        "national insurance / tax / social security number",
+        "date of birth",
+        "home address",
+        "personal email and phone",
+        "emergency contacts",
+        "health and absence reasons",
+        "performance and reviews",
+        "diversity and equality data"
+      ],
+      "modified_field": "Last Updated (report prompt), if the report includes it"
+    },
+    {
+      "source": "Cost Centers (custom report)",
+      "crail_type": "cost_centre",
+      "match_on": [
+        "code",
+        "name"
+      ],
+      "fields": {
+        "code": "Cost Center Reference ID",
+        "name": "Cost Center Name",
+        "active": "Inactive == false"
+      },
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Workers",
+      "Cost Centers"
+    ]
+  }
+}

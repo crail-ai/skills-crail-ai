@@ -1,0 +1,35 @@
+{
+  "system": "clay",
+  "objects": [
+    {
+      "source": "companies table rows",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "Company Name",
+        "domain": "Domain",
+        "website": "Website",
+        "country": "Country"
+      },
+      "constants": { "roles": ["prospect"] },
+      "header_hints": ["company", "domain", "website", "industry", "employees"],
+      "modified_field": null
+    },
+    {
+      "source": "people table rows",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "Full Name",
+        "email": "Work Email",
+        "job_title": "Job Title"
+      },
+      "personal": ["full_name", "email"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "Company Domain" }],
+      "header_hints": ["name", "work email", "title", "company domain"],
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["rows"] }
+}

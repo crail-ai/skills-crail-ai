@@ -1,0 +1,62 @@
+{
+  "system": "navan",
+  "objects": [
+    {
+      "source": "bookings",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "booking type + ' - ' + vendor",
+        "amount": "total amount",
+        "currency": "currency",
+        "category": "flight/rail/car → travel, hotel → accommodation",
+        "incurred_on": "booking date",
+        "status": "booking status (mapped)",
+        "cost_centre": "cost centre"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "last modified, or booking date with a look-back"
+    },
+    {
+      "source": "expenses",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "merchant",
+        "amount": "amount",
+        "currency": "currency",
+        "category": "category (mapped)",
+        "incurred_on": "date",
+        "status": "policy or approval status (mapped)",
+        "cost_centre": "cost centre"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "last modified"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "bookings",
+      "expenses"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ]
+    }
+  }
+}

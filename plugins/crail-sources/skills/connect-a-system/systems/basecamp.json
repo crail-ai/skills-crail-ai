@@ -1,0 +1,46 @@
+{
+  "system": "basecamp",
+  "objects": [
+    {
+      "source": "projects",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "status": "status (active→active, archived→done, trashed→cancelled)"
+      },
+      "constants": {
+        "kind": "customer_delivery"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "to-dos (open, or chosen lists)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "content",
+        "body": "to-do list, assignees, due_on, app_url",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "project"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "projects",
+      "to-dos"
+    ]
+  }
+}

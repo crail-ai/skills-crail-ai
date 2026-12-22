@@ -1,0 +1,56 @@
+{
+  "system": "sage-accounting",
+  "objects": [
+    {
+      "source": "contacts",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "name", "tax_id": "tax_number", "domain": "domain of email", "country": "main_address.country", "payment_terms_days": "credit_days" },
+      "derived": { "roles": "contact_types → customer and/or supplier" },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "products and services",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "description", "sku": "item_code", "unit_price": "sales_prices[0].price", "active": "active" },
+      "derived": { "kind": "service object ? service : good" },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "sales_invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "invoice_number", "status": "status (DRAFT→draft, UNPAID→issued, PART_PAID→part_paid, PAID→paid, VOID→void)", "issue_date": "date", "due_date": "due_date", "currency": "currency.id", "net_amount": "net_amount", "tax_amount": "tax_amount", "total_amount": "total_amount", "amount_paid": "total_amount - outstanding_amount" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "contact.id" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "purchase_invoices",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "vendor_reference", "status": "status", "issue_date": "date", "due_date": "due_date", "currency": "currency.id", "net_amount": "net_amount", "tax_amount": "tax_amount", "total_amount": "total_amount", "amount_paid": "total_amount - outstanding_amount" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "contact.id" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "contact_payments",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "reference or id", "amount": "total_amount", "currency": "currency.id", "on": "date", "method": "payment_method (mapped)" },
+      "derived": { "direction": "transaction_type CUSTOMER_RECEIPT ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "allocated_artefacts[].artefact.id" }],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "bank_accounts",
+      "crail_type": "bank_account",
+      "match_on": ["external_id"],
+      "fields": { "name": "bank_account_details.account_name + ' ••' + last 4 of account_number", "currency": "currency.id", "balance": "balance", "balance_as_of": "date read" },
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["contacts", "sales_invoices", "purchase_invoices"], "totals": { "invoice": ["total_amount", "amount_paid"], "bank_account": ["balance"] } }
+}

@@ -1,0 +1,57 @@
+{
+  "system": "dynamics-365-finance",
+  "objects": [
+    {
+      "source": "CustomersV3",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "OrganizationName", "tax_id": "tax registration number", "domain": "domain of PrimaryContactEmail", "country": "AddressCountryRegionId", "payment_terms_days": "PaymentTerms (days)" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "ModifiedDateTime"
+    },
+    {
+      "source": "VendorsV2",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "VendorOrganizationName", "tax_id": "tax registration number", "domain": "domain of PrimaryEmailAddress", "country": "AddressCountryRegionId", "payment_terms_days": "PaymentTermsName (days)" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "ModifiedDateTime"
+    },
+    {
+      "source": "CostCenter dimension values",
+      "crail_type": "cost_centre",
+      "match_on": ["code"],
+      "fields": { "code": "DimensionValue", "name": "Description", "active": "not IsSuspended" },
+      "modified_field": null
+    },
+    {
+      "source": "PurchaseOrderHeadersV2",
+      "crail_type": "purchase_order",
+      "match_on": ["number"],
+      "fields": { "number": "PurchaseOrderNumber", "status": "PurchaseOrderStatus", "currency": "CurrencyCode", "expected_date": "RequestedDeliveryDate", "cost_centre": "CostCenter part of DefaultLedgerDimensionDisplayValue", "amount": "sum of line amounts" },
+      "relationships": [{ "rel_type": "ordered_from", "to": "OrderVendorAccountNumber" }, { "rel_type": "charged_to", "to": "cost centre" }],
+      "modified_field": "ModifiedDateTime"
+    },
+    {
+      "source": "customer invoices",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "InvoiceNumber", "issue_date": "InvoiceDate", "due_date": "DueDate", "currency": "CurrencyCode", "total_amount": "InvoiceAmount", "amount_paid": "InvoiceAmount - open amount" },
+      "derived": { "status": "open amount == 0 ? paid : open amount < InvoiceAmount ? part_paid : issued" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "InvoiceAccount" }],
+      "modified_field": "ModifiedDateTime"
+    },
+    {
+      "source": "vendor invoices",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "InvoiceNumber", "issue_date": "InvoiceDate", "due_date": "DueDate", "currency": "CurrencyCode", "total_amount": "InvoiceAmount", "amount_paid": "InvoiceAmount - open amount" },
+      "derived": { "status": "pending approval ? awaiting_approval : open amount == 0 ? paid : issued" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "InvoiceAccount" }, { "rel_type": "invoiced_against", "to": "PurchaseOrderNumber" }],
+      "modified_field": "ModifiedDateTime"
+    }
+  ],
+  "reconcile": { "counts": ["customers", "vendors", "open invoices", "open purchase orders", "cost centres"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

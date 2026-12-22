@@ -1,0 +1,47 @@
+{
+  "system": "activecampaign",
+  "objects": [
+    {
+      "source": "accounts",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "website": "accountUrl",
+        "domain": "domain of accountUrl"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "owner (matched by email)" }],
+      "modified_field": "updated_timestamp"
+    },
+    {
+      "source": "contacts linked to an account or deal",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "firstName + ' ' + lastName",
+        "email": "email",
+        "phone": "phone"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "consent": { "field": "list statuses", "owned_by_source": true },
+      "relationships": [{ "rel_type": "works_at", "to": "account (account contacts)" }],
+      "modified_field": "udate"
+    },
+    {
+      "source": "deals",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "title",
+        "stage": "status 1→won, 2→lost, else stage title mapped",
+        "amount": "value / 100",
+        "currency": "upper(currency)",
+        "probability": "percent"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "account" }, { "rel_type": "owned_by", "to": "owner (matched by email)" }],
+      "modified_field": "mdate"
+    }
+  ],
+  "reconcile": { "counts": ["accounts", "contacts", "deals"], "totals": { "deal": ["amount"] } }
+}

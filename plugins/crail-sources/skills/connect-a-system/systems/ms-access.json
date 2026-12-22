@@ -1,0 +1,117 @@
+{
+  "system": "ms-access",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "customer or supplier form or report",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "VAT or company number",
+        "domain": "domain of Email or Website",
+        "country": "Country"
+      },
+      "derived": {
+        "roles": "customer or supplier, as the list is"
+      },
+      "modified_field": "Date modified, if present"
+    },
+    {
+      "source": "contacts form or report",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "Name",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "Company id"
+        }
+      ],
+      "modified_field": "Date modified, if present"
+    },
+    {
+      "source": "invoice log",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice number",
+        "issue_date": "Date",
+        "due_date": "Due date",
+        "total_amount": "Amount",
+        "amount_paid": "Paid"
+      },
+      "derived": {
+        "direction": "as the log is (sales or purchases)",
+        "status": "Paid >= Amount ? paid : Paid > 0 ? part_paid : issued"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Company id"
+        }
+      ],
+      "modified_field": "Date modified, if present"
+    },
+    {
+      "source": "jobs or projects list",
+      "crail_type": "project",
+      "match_on": [
+        "name"
+      ],
+      "fields": {
+        "name": "Job name",
+        "status": "Status"
+      },
+      "modified_field": "Date modified, if present"
+    },
+    {
+      "source": "products or price list",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Description",
+        "sku": "Code",
+        "unit_price": "Price",
+        "active": "Active"
+      },
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "contacts form or report",
+      "customer or supplier form or report",
+      "invoice log",
+      "jobs or projects list",
+      "products or price list"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

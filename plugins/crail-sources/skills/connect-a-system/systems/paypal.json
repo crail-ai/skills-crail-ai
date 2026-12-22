@@ -1,0 +1,70 @@
+{
+  "system": "paypal",
+  "objects": [
+    {
+      "source": "invoices (PayPal Invoicing)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "detail.invoice_number",
+        "status": "status (DRAFT→draft, SENT/UNPAID→issued, PARTIALLY_PAID→part_paid, PAID/MARKED_AS_PAID→paid, CANCELLED→void)",
+        "issue_date": "detail.invoice_date",
+        "due_date": "detail.payment_term.due_date",
+        "currency": "amount.currency_code",
+        "total_amount": "amount.value",
+        "amount_paid": "payments.paid_amount.value"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "primary_recipients[0].billing_info (matched by email domain)"
+        }
+      ],
+      "modified_field": "detail.metadata.last_update_time"
+    },
+    {
+      "source": "transactions (activity or transaction search)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "transaction_info.transaction_id",
+        "amount": "abs(transaction_info.transaction_amount.value)",
+        "currency": "transaction_info.transaction_amount.currency_code",
+        "on": "transaction_info.transaction_initiation_date",
+        "method": "other (card when the payer funded by card)"
+      },
+      "derived": {
+        "direction": "transaction_amount.value >= 0 ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "transaction_info.invoice_id"
+        }
+      ],
+      "modified_field": "transaction_info.transaction_updated_date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "invoices",
+      "transactions per period"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

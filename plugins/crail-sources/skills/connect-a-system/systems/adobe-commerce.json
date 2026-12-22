@@ -1,0 +1,40 @@
+{
+  "system": "adobe-commerce",
+  "objects": [
+    {
+      "source": "products",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "name", "sku": "sku", "unit_price": "price", "active": "status == 1" },
+      "derived": { "kind": "type_id == virtual ? service : good" },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "companies (B2B)",
+      "crail_type": "company",
+      "match_on": ["domain", "tax_id", "name"],
+      "fields": { "name": "company_name", "domain": "domain of company_email", "tax_id": "vat_tax_id", "country": "country_id", "address": "street + city + postcode" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "invoices (or daily/monthly summaries)",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": {
+        "number": "increment_id",
+        "status": "state (2→paid, 1→issued, 3→void)",
+        "issue_date": "created_at",
+        "currency": "order_currency_code",
+        "net_amount": "subtotal",
+        "tax_amount": "tax_amount",
+        "total_amount": "grand_total"
+      },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "company (B2B orders only)" }],
+      "excluded": ["billing_address", "shipping_address", "customer_email"],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": { "counts": ["products", "invoices", "companies"], "totals": { "invoice": ["total_amount"] } }
+}

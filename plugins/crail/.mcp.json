@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "crail": {
+      "type": "http",
+      "url": "${CRAIL_MCP_URL:-https://mcp.crail.ai/mcp}"
+    }
+  }
+}

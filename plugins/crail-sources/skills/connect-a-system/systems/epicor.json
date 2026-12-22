@@ -1,0 +1,185 @@
+{
+  "system": "epicor",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "Customer Tracker or Maintenance",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "Tax ID",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Supplier Tracker or Maintenance",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "tax_id": "Tax ID",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Part Tracker or Maintenance",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Description",
+        "sku": "Part Num",
+        "unit_price": "Unit Price",
+        "active": "not Inactive"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Purchase Order Tracker",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "PO Num",
+        "status": "Open ? open : closed",
+        "amount": "Total",
+        "currency": "Currency"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Supplier"
+        }
+      ],
+      "modified_field": "Order Date"
+    },
+    {
+      "source": "AR Invoice Tracker or Aged Receivables",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Invoice Num",
+        "issue_date": "Invoice Date",
+        "due_date": "Due Date",
+        "currency": "Currency",
+        "total_amount": "Invoice Amount",
+        "amount_paid": "Invoice Amount - Balance"
+      },
+      "derived": {
+        "status": "Balance == 0 ? paid : Balance < Invoice Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Customer ID"
+        }
+      ],
+      "modified_field": "Invoice Date"
+    },
+    {
+      "source": "AP Invoice Tracker or Aged Payables",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Invoice Num (supplier's)",
+        "issue_date": "Invoice Date",
+        "due_date": "Due Date",
+        "currency": "Currency",
+        "total_amount": "Invoice Amount",
+        "amount_paid": "Invoice Amount - Balance"
+      },
+      "derived": {
+        "status": "Balance == 0 ? paid : Balance < Invoice Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Supplier ID"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "PO Num"
+        }
+      ],
+      "modified_field": "Invoice Date"
+    },
+    {
+      "source": "cash receipt and payment trackers",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Check or reference number",
+        "amount": "Amount",
+        "currency": "Currency",
+        "on": "Date"
+      },
+      "derived": {
+        "direction": "cash receipt ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "applied invoice"
+        }
+      ],
+      "modified_field": "Date"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "AP Invoice Tracker or Aged Payables",
+      "AR Invoice Tracker or Aged Receivables",
+      "Customer Tracker or Maintenance",
+      "Part Tracker or Maintenance",
+      "Purchase Order Tracker",
+      "Supplier Tracker or Maintenance"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "system": "brex",
+  "objects": [
+    {
+      "source": "vendors",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "company name",
+        "domain": "email domain"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "updated time"
+    },
+    {
+      "source": "expenses and reimbursements",
+      "crail_type": "expense_claim",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "description": "merchant + ' - ' + memo",
+        "amount": "billed amount",
+        "currency": "billed currency",
+        "category": "category (mapped)",
+        "incurred_on": "purchased_at",
+        "status": "status (mapped)",
+        "cost_centre": "budget"
+      },
+      "relationships": [
+        {
+          "rel_type": "claimed_by",
+          "to": "existing person matched by the spender's email"
+        }
+      ],
+      "modified_field": "updated time, or purchase date with a look-back"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "expenses",
+      "vendors"
+    ],
+    "totals": {
+      "expense_claim": [
+        "amount"
+      ]
+    }
+  }
+}

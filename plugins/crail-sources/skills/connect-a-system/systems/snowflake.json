@@ -1,0 +1,10 @@
+{
+  "system": "snowflake",
+  "objects": [
+    { "source": "customer or account table", "crail_type": "company", "match_on": ["domain", "registration_number", "tax_id", "name"], "header_hints": ["customer_id", "account_id", "customer_name", "company", "domain", "website", "country", "vat", "registration"], "modified_field": "updated_at or load timestamp" },
+    { "source": "contact table (B2B)", "crail_type": "person", "match_on": ["email"], "header_hints": ["contact", "email", "first_name", "last_name", "job_title"], "personal": ["full_name", "email", "phone"], "constants": { "relationship": "customer_contact" }, "relationships": [{ "rel_type": "works_at", "to": "customer id" }], "modified_field": "updated_at or load timestamp" },
+    { "source": "invoice table", "crail_type": "invoice", "match_on": ["number"], "header_hints": ["invoice_number", "invoice_date", "due_date", "currency", "net", "tax", "total", "amount_paid", "status"], "relationships": [{ "rel_type": "billed_to", "to": "customer id" }], "modified_field": "updated_at or load timestamp" },
+    { "source": "product table", "crail_type": "product", "match_on": ["sku", "name"], "header_hints": ["product_id", "product_name", "sku", "price", "currency", "active"], "modified_field": "updated_at or load timestamp" }
+  ],
+  "reconcile": { "counts": ["rows per table"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

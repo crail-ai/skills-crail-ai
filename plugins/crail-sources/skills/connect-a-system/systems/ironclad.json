@@ -1,0 +1,59 @@
+{
+  "system": "ironclad",
+  "objects": [
+    {
+      "source": "counterparties (from record properties)",
+      "crail_type": "company",
+      "match_on": [
+        "registration_number",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "counterparty name",
+        "address": "counterparty address",
+        "registration_number": "registration number property"
+      },
+      "modified_field": "record last updated"
+    },
+    {
+      "source": "records",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "name",
+        "kind": "record type (mapped)",
+        "status": "executed → signed or active; expired when expiration date passed",
+        "value": "contract value",
+        "currency": "currency",
+        "start_date": "agreement date",
+        "end_date": "expiration date",
+        "renewal": "auto-renew ? auto : manual",
+        "notice_period_days": "notice period"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty"
+        },
+        {
+          "rel_type": "owned_by",
+          "to": "owner matched by email"
+        }
+      ],
+      "modified_field": "last updated"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "records"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

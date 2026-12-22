@@ -1,0 +1,42 @@
+{
+  "system": "spotdraft",
+  "objects": [
+    {
+      "source": "contracts (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "title",
+        "status": "status (executed → signed, in review or negotiation → negotiating, draft → draft)",
+        "value": "metadata: value",
+        "currency": "metadata: currency",
+        "start_date": "metadata: start date",
+        "end_date": "metadata: end date",
+        "renewal": "metadata: renewal (mapped)"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "updated time",
+      "constants": {
+        "kind": "contract type (mapped: customer_contract, supplier_contract, nda, statement_of_work, employment, other)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "contracts completed"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

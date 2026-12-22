@@ -1,0 +1,58 @@
+{
+  "system": "myob",
+  "objects": [
+    {
+      "source": "Contact/Customer",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "CompanyName", "tax_id": "SellingDetails.ABN", "domain": "domain of Addresses[0].Email", "country": "Addresses[0].Country" },
+      "constants": { "roles": ["customer"] },
+      "modified_field": "LastModified"
+    },
+    {
+      "source": "Contact/Supplier",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "CompanyName", "tax_id": "BuyingDetails.ABN", "domain": "domain of Addresses[0].Email", "country": "Addresses[0].Country" },
+      "constants": { "roles": ["supplier"] },
+      "modified_field": "LastModified"
+    },
+    {
+      "source": "Inventory/Item",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "Name", "sku": "Number", "unit_price": "SellingDetails.BaseSellingPrice", "active": "IsActive" },
+      "modified_field": "LastModified"
+    },
+    {
+      "source": "Sale/Invoice",
+      "crail_type": "invoice",
+      "match_on": ["number"],
+      "fields": { "number": "Number", "issue_date": "Date", "due_date": "due date from Terms", "net_amount": "Subtotal", "tax_amount": "TotalTax", "total_amount": "TotalAmount", "amount_paid": "TotalAmount - BalanceDueAmount", "currency": "ForeignCurrency or base currency" },
+      "derived": { "status": "Status Open ? (BalanceDueAmount < TotalAmount ? part_paid : issued) : Closed ? paid : draft" },
+      "constants": { "direction": "receivable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Customer.UID" }],
+      "modified_field": "LastModified"
+    },
+    {
+      "source": "Purchase/Bill",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "SupplierInvoiceNumber or Number", "issue_date": "Date", "total_amount": "TotalAmount", "amount_paid": "TotalAmount - BalanceDueAmount", "currency": "ForeignCurrency or base currency" },
+      "derived": { "status": "Status Open ? issued : Closed ? paid : draft" },
+      "constants": { "direction": "payable" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Supplier.UID" }],
+      "modified_field": "LastModified"
+    },
+    {
+      "source": "Sale/CustomerPayment and Purchase/SupplierPayment",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "ReceiptNumber or PaymentNumber", "amount": "AmountReceived or AmountPaid", "on": "Date", "method": "PaymentMethod (mapped)", "currency": "base currency" },
+      "derived": { "direction": "CustomerPayment ? received : paid" },
+      "relationships": [{ "rel_type": "pays", "to": "Invoices[].UID or Lines[].Purchase.UID" }],
+      "modified_field": "LastModified"
+    }
+  ],
+  "reconcile": { "counts": ["customers", "suppliers", "open invoices", "open bills"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

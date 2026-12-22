@@ -1,0 +1,48 @@
+{
+  "system": "clickup",
+  "objects": [
+    {
+      "source": "lists (or folders, as the person chooses)",
+      "crail_type": "project",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "status": "archived ? done : active",
+        "start_date": "start_date",
+        "end_date": "due_date"
+      },
+      "constants": {
+        "kind": "internal"
+      },
+      "modified_field": "date_updated"
+    },
+    {
+      "source": "tasks (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "name",
+        "body": "status.status, assignees, due_date, url",
+        "occurred_on": "date_created"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "list (project)"
+        }
+      ],
+      "modified_field": "date_updated"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "lists",
+      "tasks"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "crail-savings",
+  "version": "0.1.0",
+  "description": "Savings on Crail: review software and AI assistant spend against real usage, and record savings only once they are evidenced.",
+  "author": {
+    "name": "Crail",
+    "email": "support@crail.ai",
+    "url": "https://www.crail.ai"
+  },
+  "homepage": "https://www.crail.ai",
+  "keywords": [
+    "software-spend",
+    "savings",
+    "ai-adoption",
+    "subscriptions"
+  ],
+  "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://www.crail.ai/privacy/"
+}

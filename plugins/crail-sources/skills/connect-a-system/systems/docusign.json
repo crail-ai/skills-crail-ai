@@ -1,0 +1,33 @@
+{
+  "system": "docusign",
+  "objects": [
+    {
+      "source": "envelopes (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "email subject (or document name)",
+        "status": "completed → signed",
+        "start_date": "completed date"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "status-changed date",
+      "constants": {
+        "kind": "other (set with the person: customer_contract, supplier_contract, nda, employment...)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "envelopes completed"
+    ]
+  }
+}

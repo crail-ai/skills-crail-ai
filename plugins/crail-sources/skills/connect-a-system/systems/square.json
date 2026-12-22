@@ -1,0 +1,88 @@
+{
+  "system": "square",
+  "objects": [
+    {
+      "source": "catalog items and variations",
+      "crail_type": "product",
+      "match_on": [
+        "external_id",
+        "name"
+      ],
+      "fields": {
+        "name": "item_data.name + ' ' + variation name",
+        "sku": "item_variation_data.sku",
+        "kind": "good or service as the catalogue marks it",
+        "unit_price": "item_variation_data.price_money.amount / 100",
+        "currency": "item_variation_data.price_money.currency",
+        "active": "not is_deleted"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "invoices (Square Invoices)",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice_number",
+        "status": "status (DRAFT→draft, UNPAID/SCHEDULED→issued, PARTIALLY_PAID→part_paid, PAID→paid, CANCELED→void)",
+        "issue_date": "created_at",
+        "due_date": "payment_requests[0].due_date",
+        "currency": "order total currency",
+        "total_amount": "order total_money.amount / 100",
+        "amount_paid": "payment_requests[].total_completed_amount_money / 100"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "primary_recipient.customer_id (company where the customer has a company_name)"
+        }
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "payments and refunds",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "id",
+        "amount": "amount_money.amount / 100",
+        "currency": "amount_money.currency",
+        "on": "created_at",
+        "method": "source_type (CARD→card, BANK_ACCOUNT→bank_transfer, CASH→other, else other)"
+      },
+      "derived": {
+        "direction": "object == refund ? paid : received"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "invoice for order_id"
+        }
+      ],
+      "modified_field": "updated_at"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "catalog items",
+      "invoices",
+      "payments per period"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "payment": [
+        "amount"
+      ]
+    }
+  }
+}

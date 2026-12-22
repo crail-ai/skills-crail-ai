@@ -1,0 +1,24 @@
+{
+  "system": "amazon-seller-central",
+  "objects": [
+    {
+      "source": "listings report",
+      "crail_type": "product",
+      "match_on": ["sku", "name"],
+      "fields": { "name": "item-name", "sku": "seller-sku", "unit_price": "price", "active": "status == Active" },
+      "constants": { "kind": "good" },
+      "modified_field": null
+    },
+    {
+      "source": "settlement reports",
+      "crail_type": "payment",
+      "match_on": ["external_id"],
+      "fields": { "reference": "settlement-id", "amount": "total-amount", "currency": "currency", "on": "deposit-date" },
+      "derived": { "direction": "total-amount < 0 ? paid : received" },
+      "constants": { "method": "bank_transfer" },
+      "excluded": ["buyer details"],
+      "modified_field": "settlement-end-date"
+    }
+  ],
+  "reconcile": { "counts": ["listings", "settlements"], "totals": { "payment": ["amount"] } }
+}

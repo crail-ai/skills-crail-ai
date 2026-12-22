@@ -1,0 +1,47 @@
+{
+  "system": "attio",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "domain": "domains[0].domain",
+        "country": "primary_location.country_code",
+        "address": "primary_location.line_1 + locality + postcode"
+      },
+      "relationships": [{ "rel_type": "owned_by", "to": "owner (matched by email)" }],
+      "modified_field": null
+    },
+    {
+      "source": "people",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "name.full_name",
+        "email": "email_addresses[0].email_address",
+        "phone": "phone_numbers[0].phone_number",
+        "job_title": "job_title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "company.target_record_id" }],
+      "modified_field": null
+    },
+    {
+      "source": "deals",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "name",
+        "stage": "stage.status.title mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "value.currency_value",
+        "currency": "value.currency_code"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "associated_company" }, { "rel_type": "owned_by", "to": "owner (matched by email)" }],
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["companies", "people", "deals"], "totals": { "deal": ["amount"] } }
+}

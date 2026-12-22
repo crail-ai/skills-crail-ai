@@ -1,0 +1,288 @@
+{
+  "system": "salesforce",
+  "objects": [
+    {
+      "source": "Account",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "website": "Website",
+        "domain": "Website host",
+        "country": "BillingCountry"
+      },
+      "derived": {
+        "roles": "Type mapped with the person: customer, partner, otherwise prospect"
+      },
+      "modified_field": "SystemModstamp"
+    },
+    {
+      "source": "Contact",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "FirstName + ' ' + LastName",
+        "email": "Email",
+        "phone": "Phone",
+        "job_title": "Title"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "AccountId"
+        }
+      ],
+      "modified_field": "SystemModstamp"
+    },
+    {
+      "source": "Product2 with its PricebookEntry records (all active price books and currencies)",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "sku": "ProductCode",
+        "active": "IsActive"
+      },
+      "derived": {
+        "kind": "Family mapped with the person: good, service or subscription",
+        "unit_price": "UnitPrice of the standard price book entry in the default currency agreed with the person",
+        "currency": "CurrencyIsoCode of that entry",
+        "prices": "one {price_list: Pricebook2.Name, currency: CurrencyIsoCode, unit_price: UnitPrice} per active PricebookEntry, in every price book and currency the person wants"
+      },
+      "filter": "active price book entries in the price books agreed with the person (all active ones by default)",
+      "modified_field": "SystemModstamp (Product2 and PricebookEntry)"
+    },
+    {
+      "source": "Opportunity",
+      "crail_type": "deal",
+      "pack": "crm",
+      "match_on": [
+        "name"
+      ],
+      "fields": {
+        "name": "Name",
+        "amount": "Amount",
+        "currency": "CurrencyIsoCode",
+        "probability": "Probability",
+        "expected_close": "CloseDate",
+        "source": "LeadSource"
+      },
+      "derived": {
+        "stage": "see queries.md, Stage mapping"
+      },
+      "relationships": [
+        {
+          "rel_type": "deal_with",
+          "to": "AccountId"
+        }
+      ],
+      "modified_field": "SystemModstamp"
+    },
+    {
+      "source": "Quote",
+      "crail_type": "quote",
+      "pack": "order-to-cash",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "QuoteNumber",
+        "amount": "TotalPrice",
+        "currency": "CurrencyIsoCode",
+        "discount_percent": "Discount",
+        "valid_until": "ExpirationDate"
+      },
+      "derived": {
+        "status": "see queries.md, Quote status"
+      },
+      "relationships": [
+        {
+          "rel_type": "quote_for",
+          "to": "AccountId"
+        }
+      ],
+      "modified_field": "SystemModstamp"
+    },
+    {
+      "source": "Contract",
+      "crail_type": "agreement",
+      "match_on": [
+        "title"
+      ],
+      "fields": {
+        "start_date": "StartDate",
+        "end_date": "EndDate",
+        "currency": "CurrencyIsoCode"
+      },
+      "derived": {
+        "title": "Account.Name + ' contract ' + ContractNumber",
+        "status": "see queries.md, Contract status",
+        "kind": "customer_contract unless the person says otherwise",
+        "end_date": "EndDate, else StartDate + ContractTerm months",
+        "value": "custom field named by the person, saved under field_map.agreement; else empty",
+        "notice_period_days": "custom field named by the person (days; months converted with their agreement), saved under field_map.agreement; else empty. Never OwnerExpirationNotice",
+        "renewal": "custom field named by the person (auto, manual or none), saved under field_map.agreement; else empty"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "to": "AccountId",
+          "reverse": true
+        }
+      ],
+      "modified_field": "SystemModstamp",
+      "custom_fields": {
+        "note": "Filled in with the person on the first run and registered in the source's field_map, e.g.",
+        "example": {
+          "Contract_Value__c": "value",
+          "Notice_Period_Days__c": "notice_period_days",
+          "Auto_Renew__c": "renewal"
+        }
+      }
+    },
+    {
+      "source": "Case",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "CaseNumber",
+        "subject": "Subject",
+        "opened_at": "CreatedDate",
+        "resolved_at": "ClosedDate"
+      },
+      "derived": {
+        "status": "see queries.md, Case status and priority",
+        "priority": "see queries.md, Case status and priority",
+        "channel": "Origin, lower-cased",
+        "category": "Type or Reason, as the person prefers"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "AccountId"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "ContactId"
+        }
+      ],
+      "filter": "open cases (IsClosed = false), plus recently closed ones if the person wants them",
+      "modified_field": "SystemModstamp"
+    }
+  ],
+  "never_import": [
+    "Leads",
+    "Activities",
+    "Contact.Birthdate",
+    "Contact.MailingAddress",
+    "Contact.MobilePhone",
+    "Quote and contract line items",
+    "Contract.SpecialTerms",
+    "Contract.Description",
+    "Contract.OwnerExpirationNotice as a notice period",
+    "Case.Description, case comments, emails and feed items"
+  ],
+  "reconcile": {
+    "counts": [
+      "accounts",
+      "contacts",
+      "opportunities",
+      "products",
+      "quotes",
+      "contracts",
+      "open cases"
+    ],
+    "totals": {
+      "deal": [
+        "amount"
+      ],
+      "quote": [
+        "amount"
+      ]
+    },
+    "checks": [
+      "open pipeline per currency (IsClosed = false)",
+      "won in the period per currency (IsWon = true, CloseDate in the period)"
+    ]
+  },
+  "field_authority": {
+    "salesforce": {
+      "deal": [
+        "name",
+        "stage",
+        "amount",
+        "currency",
+        "expected_close",
+        "probability",
+        "source"
+      ],
+      "company": [
+        "all mapped fields"
+      ],
+      "person": [
+        "all mapped fields"
+      ],
+      "product": [
+        "all mapped fields, including prices"
+      ],
+      "quote": [
+        "all mapped fields"
+      ],
+      "agreement": [
+        "title",
+        "status",
+        "start_date",
+        "end_date",
+        "currency",
+        "value, notice_period_days and renewal when mapped from a custom field"
+      ],
+      "case": [
+        "number",
+        "subject",
+        "status",
+        "priority",
+        "channel",
+        "category",
+        "opened_at",
+        "resolved_at"
+      ]
+    },
+    "crail": {
+      "deal": [
+        "lost_reason"
+      ],
+      "agreement": [
+        "value, notice_period_days and renewal when not mapped",
+        "payment_terms_days"
+      ],
+      "always": [
+        "commitments",
+        "decisions and approvals",
+        "notes"
+      ],
+      "case": [
+        "first_response_at unless mapped",
+        "service-level commitments"
+      ]
+    }
+  }
+}

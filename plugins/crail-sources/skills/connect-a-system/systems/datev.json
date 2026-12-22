@@ -1,0 +1,23 @@
+{
+  "system": "datev",
+  "objects": [
+    {
+      "source": "Debitoren and Kreditoren master data export",
+      "crail_type": "company",
+      "match_on": ["tax_id", "domain", "name"],
+      "fields": { "name": "Name (Unternehmen)", "tax_id": "EU-USt-IdNr.", "domain": "domain of E-Mail", "country": "Land", "payment_terms_days": "Zahlungsbedingung (days)" },
+      "derived": { "roles": "debtor account range ? [customer] : [supplier]" },
+      "modified_field": null
+    },
+    {
+      "source": "Offene Posten Debitoren and Kreditoren",
+      "crail_type": "invoice",
+      "match_on": ["number", "billed_to"],
+      "fields": { "number": "Belegfeld 1", "issue_date": "Belegdatum", "due_date": "Fälligkeit", "currency": "Währung or EUR", "total_amount": "Betrag", "amount_paid": "Betrag - offener Betrag" },
+      "derived": { "direction": "debtor account ? receivable : payable", "status": "offener Betrag < Betrag ? part_paid : issued; missing from a later list → paid (confirm)" },
+      "relationships": [{ "rel_type": "billed_to", "to": "Konto" }],
+      "modified_field": null
+    }
+  ],
+  "reconcile": { "counts": ["Debitoren", "Kreditoren", "Offene Posten"], "totals": { "invoice": ["total_amount", "amount_paid"] } }
+}

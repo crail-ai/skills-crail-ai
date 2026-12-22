@@ -1,0 +1,186 @@
+{
+  "system": "quickbooks-desktop",
+  "access_method": "computer_use",
+  "objects": [
+    {
+      "source": "Customer Center or Customer Contact List",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Company name, else Customer name",
+        "tax_id": "Tax ID",
+        "domain": "domain of Email",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "Date Modified"
+    },
+    {
+      "source": "Vendor Center or Vendor Contact List",
+      "crail_type": "company",
+      "match_on": [
+        "tax_id",
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "Company name, else Vendor name",
+        "tax_id": "Tax ID",
+        "domain": "domain of Email",
+        "country": "Country",
+        "payment_terms_days": "Terms (days)"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "Date Modified"
+    },
+    {
+      "source": "Item List",
+      "crail_type": "product",
+      "match_on": [
+        "sku",
+        "name"
+      ],
+      "fields": {
+        "name": "Item name",
+        "sku": "Item name",
+        "unit_price": "Price",
+        "active": "Active"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "Open Purchase Orders report",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Num",
+        "amount": "Amount",
+        "expected_date": "Deliv Date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "Vendor"
+        }
+      ],
+      "modified_field": "Date Modified"
+    },
+    {
+      "source": "Open Invoices or A/R Aging Detail",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "Num",
+        "issue_date": "Date",
+        "due_date": "Due Date",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Open Balance"
+      },
+      "derived": {
+        "status": "Open Balance == 0 ? paid : Open Balance < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "receivable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Customer"
+        }
+      ],
+      "modified_field": "Date Modified"
+    },
+    {
+      "source": "Unpaid Bills Detail or A/P Aging Detail",
+      "crail_type": "invoice",
+      "match_on": [
+        "number",
+        "billed_to"
+      ],
+      "fields": {
+        "number": "Ref No.",
+        "issue_date": "Date",
+        "due_date": "Due Date",
+        "total_amount": "Amount",
+        "amount_paid": "Amount - Open Balance"
+      },
+      "derived": {
+        "status": "Open Balance == 0 ? paid : Open Balance < Amount ? part_paid : issued"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "Vendor"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "PO Num"
+        }
+      ],
+      "modified_field": "Date Modified"
+    },
+    {
+      "source": "Transaction List by Date (Payment, Bill Pmt)",
+      "crail_type": "payment",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "reference": "Num",
+        "amount": "Amount",
+        "on": "Date",
+        "method": "Payment method (Check→cheque, else other)"
+      },
+      "derived": {
+        "direction": "Type == Payment ? received : paid"
+      },
+      "relationships": [
+        {
+          "rel_type": "pays",
+          "to": "applied invoice or bill"
+        }
+      ],
+      "modified_field": "Date Modified"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "Customer Center or Customer Contact List",
+      "Item List",
+      "Open Invoices or A/R Aging Detail",
+      "Open Purchase Orders report",
+      "Unpaid Bills Detail or A/P Aging Detail",
+      "Vendor Center or Vendor Contact List"
+    ],
+    "totals": {
+      "invoice": [
+        "total_amount",
+        "amount_paid"
+      ],
+      "purchase_order": [
+        "amount"
+      ]
+    },
+    "cadence": "weekly, with the system's own totals screen captured as evidence"
+  }
+}

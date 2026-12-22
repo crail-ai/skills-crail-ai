@@ -1,0 +1,41 @@
+{
+  "system": "contractworks",
+  "objects": [
+    {
+      "source": "documents (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "expiry date in the past ? expired : active",
+        "value": "tag: value",
+        "start_date": "tag: effective date",
+        "end_date": "tag: expiry date",
+        "renewal": "tag: renewal (mapped)"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "uploaded or modified date",
+      "constants": {
+        "kind": "contract type (mapped: customer_contract, supplier_contract, nda, statement_of_work, employment, other)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "documents completed"
+    ],
+    "totals": {
+      "agreement": [
+        "value"
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "system": "adobe-acrobat-sign",
+  "objects": [
+    {
+      "source": "agreements (completed)",
+      "crail_type": "agreement",
+      "match_on": [
+        "external_id",
+        "title"
+      ],
+      "fields": {
+        "title": "name",
+        "status": "SIGNED or COMPLETED → signed",
+        "start_date": "completed date"
+      },
+      "relationships": [
+        {
+          "rel_type": "party_to",
+          "from": "counterparty company matched by email domain"
+        }
+      ],
+      "modified_field": "last event date",
+      "constants": {
+        "kind": "other (set with the person: customer_contract, supplier_contract, nda, employment...)"
+      }
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "agreements completed"
+    ]
+  }
+}

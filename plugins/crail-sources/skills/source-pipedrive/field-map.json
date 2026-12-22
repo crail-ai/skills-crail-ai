@@ -1,0 +1,35 @@
+{
+  "system": "pipedrive",
+  "objects": [
+    {
+      "source": "organizations",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": { "name": "name", "country": "address_country" },
+      "derived": { "roles": "has won deal ? [customer] : [prospect]" },
+      "modified_field": "update_time"
+    },
+    {
+      "source": "persons",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": { "full_name": "name", "email": "primary email", "phone": "primary phone" },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "org_id" }],
+      "modified_field": "update_time"
+    },
+    {
+      "source": "deals",
+      "crail_type": "deal",
+      "pack": "crm",
+      "match_on": ["name"],
+      "fields": { "name": "title", "amount": "value", "currency": "currency", "probability": "probability", "expected_close": "expected_close_date", "lost_reason": "lost_reason" },
+      "derived": { "stage": "status won or lost, otherwise stage name mapped with the person" },
+      "relationships": [{ "rel_type": "deal_with", "to": "org_id" }],
+      "modified_field": "update_time"
+    }
+  ],
+  "never_import": ["notes", "activities", "emails", "secondary emails and phones"],
+  "reconcile": { "counts": ["organizations", "persons", "deals"], "totals": { "deal": ["amount"] } }
+}

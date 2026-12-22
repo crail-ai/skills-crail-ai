@@ -1,0 +1,63 @@
+{
+  "system": "okta",
+  "objects": [
+    {
+      "source": "users",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "profile.firstName + ' ' + profile.lastName",
+        "email": "profile.email",
+        "job_title": "profile.title"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "account_status": "status (ACTIVE, SUSPENDED, DEPROVISIONED…)"
+      },
+      "never": [
+        "mobilePhone and primaryPhone",
+        "address fields",
+        "custom profile attributes holding HR data",
+        "employeeNumber (unless used for matching with HR)"
+      ],
+      "modified_field": "lastUpdated"
+    },
+    {
+      "source": "applications with their user assignments",
+      "crail_type": "software_subscription",
+      "match_on": [
+        "vendor",
+        "product"
+      ],
+      "fields": {
+        "vendor": "the vendor behind the app (from the app's name, confirmed with the person)",
+        "product": "label",
+        "category": "left for the software review",
+        "seats": "count of assigned users",
+        "status": "status == ACTIVE ? active : inactive"
+      },
+      "relationships": [
+        {
+          "rel_type": "subscribed_from",
+          "to": "the vendor's company record (optional)"
+        }
+      ],
+      "note": "Costs, renewal dates and notice periods are not in Okta; they come from contracts or spend systems.",
+      "modified_field": "lastUpdated"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "active users",
+      "active apps"
+    ]
+  }
+}

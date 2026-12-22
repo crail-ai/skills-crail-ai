@@ -1,0 +1,49 @@
+{
+  "system": "front",
+  "objects": [
+    {
+      "source": "contacts",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "handles where source is email"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "conversations (open or chosen inboxes and tags)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "subject",
+        "body": "status, inbox, assignee, tags, link; no message bodies",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "contact (person)"
+        }
+      ],
+      "modified_field": "last activity time"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "contacts",
+      "open conversations"
+    ]
+  }
+}

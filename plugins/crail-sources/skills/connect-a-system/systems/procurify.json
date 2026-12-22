@@ -1,0 +1,95 @@
+{
+  "system": "procurify",
+  "objects": [
+    {
+      "source": "vendors",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "tax_id",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "domain": "email domain",
+        "country": "country"
+      },
+      "constants": {
+        "roles": [
+          "supplier"
+        ]
+      },
+      "modified_field": "last modified"
+    },
+    {
+      "source": "purchase orders",
+      "crail_type": "purchase_order",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "PO number",
+        "status": "status (mapped)",
+        "amount": "total",
+        "currency": "currency",
+        "cost_centre": "department",
+        "expected_date": "expected date"
+      },
+      "relationships": [
+        {
+          "rel_type": "ordered_from",
+          "to": "supplier id"
+        },
+        {
+          "rel_type": "charged_to",
+          "to": "department as cost centre"
+        }
+      ],
+      "modified_field": "last modified"
+    },
+    {
+      "source": "bills",
+      "crail_type": "invoice",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "invoice number",
+        "status": "status (mapped)",
+        "issue_date": "invoice date",
+        "due_date": "due date",
+        "currency": "currency",
+        "total_amount": "total"
+      },
+      "constants": {
+        "direction": "payable"
+      },
+      "relationships": [
+        {
+          "rel_type": "billed_to",
+          "to": "vendor"
+        },
+        {
+          "rel_type": "invoiced_against",
+          "to": "purchase order"
+        }
+      ],
+      "modified_field": "last modified"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "vendors",
+      "purchase orders",
+      "bills"
+    ],
+    "totals": {
+      "purchase_order": [
+        "amount"
+      ],
+      "invoice": [
+        "total_amount"
+      ]
+    }
+  }
+}

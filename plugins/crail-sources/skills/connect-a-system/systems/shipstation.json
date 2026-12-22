@@ -1,0 +1,19 @@
+{
+  "system": "shipstation",
+  "objects": [
+    {
+      "source": "shipments",
+      "crail_type": "note",
+      "match_on": ["external_id"],
+      "fields": {
+        "title": "'Shipped order ' + orderNumber",
+        "body": "carrierCode + serviceCode + trackingNumber + shipDate (+ voided)",
+        "occurred_on": "shipDate"
+      },
+      "relationships": [{ "rel_type": "about", "to": "invoice matching orderNumber" }],
+      "excluded": ["shipTo", "recipient name", "address"],
+      "modified_field": "shipDate"
+    }
+  ],
+  "reconcile": { "counts": ["shipments"] }
+}

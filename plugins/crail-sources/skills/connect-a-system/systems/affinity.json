@@ -1,0 +1,43 @@
+{
+  "system": "affinity",
+  "objects": [
+    {
+      "source": "organizations on chosen lists",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "name",
+        "domain": "domain",
+        "website": "domain"
+      },
+      "modified_field": null
+    },
+    {
+      "source": "persons linked to those organizations",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "first_name + ' ' + last_name",
+        "email": "primary_email"
+      },
+      "personal": ["full_name", "email"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "organization_ids[]" }],
+      "modified_field": null
+    },
+    {
+      "source": "list entries on pipeline lists",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "entity.name + ' – ' + list name",
+        "stage": "Status field mapped to lead/qualified/proposal/negotiation/won/lost",
+        "amount": "Amount field, if present",
+        "currency": "the amount field's currency"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "entity (organization)" }, { "rel_type": "owned_by", "to": "Owners field (matched by email)" }],
+      "modified_field": "field value changes, if the connector reads them"
+    }
+  ],
+  "reconcile": { "counts": ["list entries", "organizations"], "totals": { "deal": ["amount"] } }
+}

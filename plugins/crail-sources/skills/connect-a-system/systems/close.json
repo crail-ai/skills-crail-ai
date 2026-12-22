@@ -1,0 +1,50 @@
+{
+  "system": "close",
+  "objects": [
+    {
+      "source": "leads",
+      "crail_type": "company",
+      "match_on": ["domain", "name"],
+      "fields": {
+        "name": "display_name",
+        "website": "url",
+        "domain": "domain of url, else of contacts' emails",
+        "country": "addresses[0].country",
+        "address": "addresses[0].address_1 + city + zipcode"
+      },
+      "derived": { "roles": "has a won opportunity ? [customer] : [prospect]" },
+      "modified_field": "date_updated"
+    },
+    {
+      "source": "contacts",
+      "crail_type": "person",
+      "match_on": ["email"],
+      "fields": {
+        "full_name": "name",
+        "email": "emails[0].email",
+        "phone": "phones[0].phone",
+        "job_title": "title"
+      },
+      "personal": ["full_name", "email", "phone"],
+      "constants": { "relationship": "customer_contact" },
+      "relationships": [{ "rel_type": "works_at", "to": "lead_id" }],
+      "modified_field": "date_updated"
+    },
+    {
+      "source": "opportunities",
+      "crail_type": "deal",
+      "match_on": ["external_id"],
+      "fields": {
+        "name": "lead_name + ' – ' + status_label",
+        "stage": "status_type won→won, lost→lost, else status_label mapped",
+        "amount": "value / 100",
+        "currency": "value_currency",
+        "probability": "confidence",
+        "expected_close": "date_won"
+      },
+      "relationships": [{ "rel_type": "deal_with", "to": "lead_id" }, { "rel_type": "owned_by", "to": "user_id (matched by email)" }],
+      "modified_field": "date_updated"
+    }
+  ],
+  "reconcile": { "counts": ["leads", "contacts", "opportunities"], "totals": { "deal": ["amount"] } }
+}

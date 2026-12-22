@@ -1,0 +1,40 @@
+{
+  "system": "jumpcloud",
+  "objects": [
+    {
+      "source": "system users",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "firstname + ' ' + lastname",
+        "email": "email",
+        "job_title": "jobTitle"
+      },
+      "personal": [
+        "full_name",
+        "email"
+      ],
+      "constants": {
+        "relationship": "employee"
+      },
+      "only_if_needed": {
+        "account_status": "state (ACTIVATED, SUSPENDED, STAGED) and account_locked"
+      },
+      "never": [
+        "phone numbers",
+        "addresses",
+        "employeeIdentifier (unless used for matching with HR)",
+        "custom attributes holding HR data"
+      ],
+      "modified_field": null
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "activated users",
+      "suspended users"
+    ]
+  }
+}

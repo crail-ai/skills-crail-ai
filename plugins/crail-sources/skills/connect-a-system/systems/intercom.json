@@ -1,0 +1,114 @@
+{
+  "system": "intercom",
+  "objects": [
+    {
+      "source": "companies",
+      "crail_type": "company",
+      "match_on": [
+        "domain",
+        "name"
+      ],
+      "fields": {
+        "name": "name",
+        "website": "website",
+        "domain": "domain of website"
+      },
+      "constants": {
+        "roles": [
+          "customer"
+        ]
+      },
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "contacts (role user or lead)",
+      "crail_type": "person",
+      "match_on": [
+        "email"
+      ],
+      "fields": {
+        "full_name": "name",
+        "email": "email",
+        "phone": "phone"
+      },
+      "personal": [
+        "full_name",
+        "email",
+        "phone"
+      ],
+      "constants": {
+        "relationship": "customer_contact"
+      },
+      "modified_field": "updated_at",
+      "relationships": [
+        {
+          "rel_type": "works_at",
+          "to": "companies[0]"
+        }
+      ]
+    },
+    {
+      "source": "tickets, and conversations the person wants tracked as cases (open, or chosen)",
+      "crail_type": "case",
+      "pack": "support",
+      "match_on": [
+        "number"
+      ],
+      "fields": {
+        "number": "ticket_id for tickets, id for conversations",
+        "subject": "ticket title, or the conversation's title or first line",
+        "opened_at": "created_at (Unix seconds, converted)"
+      },
+      "derived": {
+        "status": "tickets: submitted -> new, in_progress -> open, waiting_on_customer -> waiting, resolved -> resolved; conversations: open -> open, snoozed -> waiting, closed -> closed",
+        "priority": "conversation priority: priority -> high, not_priority -> normal; tickets by the person's agreed mapping",
+        "channel": "source.type (email, conversation/chat, phone, ...)",
+        "category": "ticket type name",
+        "first_response_at": "statistics.first_admin_reply_at, where returned",
+        "resolved_at": "statistics.last_close_at, where returned"
+      },
+      "relationships": [
+        {
+          "rel_type": "case_for",
+          "to": "company of the contact"
+        },
+        {
+          "rel_type": "raised_by",
+          "to": "contact (if brought in)"
+        }
+      ],
+      "never_import": [
+        "message bodies",
+        "Fin-resolved conversations unless asked"
+      ],
+      "modified_field": "updated_at"
+    },
+    {
+      "source": "conversations and tickets (open, or chosen)",
+      "crail_type": "note",
+      "match_on": [
+        "external_id"
+      ],
+      "fields": {
+        "title": "title or first line of the source",
+        "body": "state, team, admin assignee, link; short summary only",
+        "occurred_on": "created_at"
+      },
+      "relationships": [
+        {
+          "rel_type": "about",
+          "to": "company, else contact (person)"
+        }
+      ],
+      "modified_field": "updated_at",
+      "fallback": "only when the support pack (case type) is not installed and the person does not want it"
+    }
+  ],
+  "reconcile": {
+    "counts": [
+      "companies",
+      "contacts brought in",
+      "open tickets and conversations (cases)"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "system": "confluence",
+  "objects": [
+    {
+      "source": "pages in agreed spaces",
+      "crail_type": "note",
+      "match_on": ["external_id"],
+      "fields": {
+        "title": "title",
+        "body": "summary of body + page link",
+        "occurred_on": "meeting date in title or body, else created date"
+      },
+      "filters": { "spaces": "agreed with the person", "labels": ["meeting-notes", "decision", "retrospective"] },
+      "relationships": [{ "rel_type": "about", "to": "company, project or agreement (confirmed with the person)" }],
+      "modified_field": "version.when"
+    }
+  ],
+  "reconcile": { "counts": ["pages"] }
+}

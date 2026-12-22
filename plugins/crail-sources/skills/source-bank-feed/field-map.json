@@ -1,0 +1,29 @@
+{
+  "system": "bank-feed",
+  "note": "Lines are not stored as records: they are sent to match_lines (mode bank). Balances are bank_account records.",
+  "objects": [
+    {
+      "source": "accounts",
+      "crail_type": "bank_account",
+      "pack": "cash-forecast",
+      "match_on": ["name", "currency"],
+      "external_id": "feed account id, or name + last four digits",
+      "fields": { "name": "account name", "institution": "bank name", "currency": "currency", "balance": "closing (ledger) balance", "balance_as_of": "balance date" }
+    },
+    {
+      "source": "matched receipts and confirmed payments",
+      "crail_type": "payment",
+      "pack": "order-to-cash",
+      "match_on": ["reference"],
+      "created_by": "match_lines with apply, or the person's decision for each possible match",
+      "fields": { "reference": "line reference", "amount": "absolute amount", "on": "booking date", "currency": "account currency" },
+      "derived": { "direction": "amount > 0 ? received : paid", "method": "bank_transfer unless the line says otherwise" },
+      "idempotency_key": "payment:<feed transaction id>",
+      "relationships": [{ "rel_type": "pays", "to": "the matched invoice" }]
+    }
+  ],
+  "lines_for_match_lines": { "date": "booking date", "amount": "signed: money in positive, money out negative", "reference": "reference or description", "counterparty": "payee or contact name" },
+  "never_import": ["full account numbers", "card numbers", "pending lines", "per-line running balances"],
+  "modified_field": "booking date + line id",
+  "reconcile": { "counts": ["accounts"], "totals": { "bank_account": ["balance"] }, "check": "opening + lines = closing" }
+}
