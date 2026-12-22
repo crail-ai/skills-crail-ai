@@ -65,3 +65,12 @@ Only say something was recorded when the tool result confirms it. If a tool is u
 ## 10. If tokenshore is also connected
 
 tokenshore is an engineering product with its own tools. It holds work items, code changes, reviews, releases, engineering decisions and service levels; Crail holds promises, business decisions, money and audit evidence. `whoami`, `attention_today`, `message_send`, `policy_set`, `history_verify`, `api_key_list`, `api_key_revoke`, `migration_cutover` and `migration_rollback` exist in both and act only on their own product: use the one for the record in question and say which. For "what needs me?", ask both. When a promise depends on engineering work, link it with `commitment_link_work` (see `work-with-tokenshore`).
+
+## 11. Software you build for someone
+
+People ask their assistant for scripts, reports and small apps (a morning stock list, an invoice checker, a dashboard). When what you build reads or writes the organisation's records:
+
+- **Register it** with `tool_register` the first time it runs: its name, the person who owns it, what it is for and which figures or records it produces. That is how the owner, finance and auditors know which tool made which number. Re-register it if what it produces changes.
+- **Record its figures** with `evidence_record`, citing the records it used, so anyone can trace and recheck a number it reports.
+- **Never put a token in a file.** Read the person's Crail token from the environment while they run it themselves. For anything that runs unattended or is shared, ask an owner or admin to create an API key in Crail's console and keep it in the environment or a secret store, never in the code.
+- Prefer Crail's records over each system's own export when both have the data, so the tool and its colleagues agree.
