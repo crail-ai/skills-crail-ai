@@ -27,7 +27,7 @@ Then add the plugins for the work you do, for example `/plugin install crail-fin
 
 The first time a Crail tool is used, you sign in with your work account. Your organisation is set up from your email domain.
 
-The plugin connects to `https://mcp.crail.ai/mcp`, which has every tool. A team that wants a shorter list can set `CRAIL_MCP_URL` to its connector: `https://mcp.crail.ai/mcp/finance`, `/mcp/legal`, `/mcp/systems`, `/mcp/core`, or one group's connector, `/mcp/g/{group}`, such as `/mcp/g/finance-ledger`. The groups are `organisation`, `people`, `records`, `work`, `commitments`, `decisions`, `evidence`, `documents`, `packs`, `finance-ledger`, `finance-planning`, `finance-entities`, `systems`, `compliance`, `network`, `ai-usage`, `billing`. The `capability_list` tool lists every connector and the tools it has.
+The plugin connects to `https://mcp.crail.ai/mcp`, which has every tool. A team that wants a shorter list can set `CRAIL_MCP_URL` to its connector: `https://mcp.crail.ai/mcp/finance`, `/mcp/legal`, `/mcp/systems`, `/mcp/core`, or one group's connector, `/mcp/g/{group}`, such as `/mcp/g/finance-ledger`. The groups are `organisation`, `people`, `records`, `work`, `commitments`, `decisions`, `evidence`, `documents`, `packs`, `finance-ledger`, `finance-planning`, `finance-entities`, `systems`, `developers`, `compliance`, `network`, `ai-usage`, `billing`. The `capability_list` tool lists every connector and the tools it has.
 
 ## Contributing
 

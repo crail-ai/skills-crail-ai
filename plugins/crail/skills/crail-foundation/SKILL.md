@@ -61,3 +61,7 @@ Personal attributes (names, emails, phone numbers) are encrypted automatically. 
 ## 9. Be honest about state
 
 Only say something was recorded when the tool result confirms it. If a tool is unavailable or the user lacks permission, say so plainly and suggest who can help (an owner or admin from `organisation_describe`).
+
+## 10. If tokenshore is also connected
+
+tokenshore is an engineering product with its own tools. It holds work items, code changes, reviews, releases, engineering decisions and service levels; Crail holds promises, business decisions, money and audit evidence. `whoami`, `attention_today`, `message_send`, `policy_set`, `history_verify`, `api_key_list`, `api_key_revoke`, `migration_cutover` and `migration_rollback` exist in both and act only on their own product: use the one for the record in question and say which. For "what needs me?", ask both. When a promise depends on engineering work, link it with `commitment_link_work` (see `work-with-tokenshore`).

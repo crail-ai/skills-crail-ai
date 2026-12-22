@@ -20,6 +20,7 @@ Connects your assistant to your organisation on Crail.
   - `business-review`: a weekly or monthly review of commitments, pipeline, cash and decisions, with every figure traced to its records.
   - `share-a-commitment`: share a commitment with a customer or supplier also on Crail, so both sides see one set of terms, agree changes and see the evidence.
   - `holiday-cover`: lend your approvals to a colleague while you are away, within limits and dates, and end cover early.
+  - `work-with-tokenshore`: use Crail and tokenshore side by side, and mark a promise kept when the engineering work linked to it ships.
   - `set-up-directory-sync`: for owners, connect Okta, Microsoft Entra ID or another directory so people and teams stay in sync and leavers lose access at once.
 
 Try: *"What needs my attention today?"*
